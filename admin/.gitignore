@@ -9,3 +9,4 @@ uploads/*
 !.env.example
 coverage
 coverage-e2e
+release

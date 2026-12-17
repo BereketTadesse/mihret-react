@@ -24,6 +24,8 @@ jobs:
 
       - name: Build Application
         run: npm run build
+        env:
+          VITE_API_URL: https://api.mihretmultimedia.com
 
       - name: Sync files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
