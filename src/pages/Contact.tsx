@@ -4,14 +4,16 @@ import RevealOnScroll from '../components/animations/RevealOnScroll';
 import StaggerChildren from '../components/animations/StaggerChildren';
 import BlurText from '../components/animations/BlurText';
 import { itemVariants } from '../components/animations/index';
-
-const contactDetails = [
-  { icon: 'call', label: 'Phone', value: '+251902312888' },
-  { icon: 'mail', label: 'Email', value: 'mihretmultimedia@gmail.com' },
-  { icon: 'location_on', label: 'Location', value: '4 Kilo Ikhlas Bldg,\nAddis Ababa' },
-];
+import { useSiteContent } from '../content/siteContent';
+import { api } from '../content/api';
 
 export default function Contact() {
+  const { site } = useSiteContent();
+  const contactDetails = [
+    { icon: 'call', label: 'Phone', value: site.phone },
+    { icon: 'mail', label: 'Email', value: site.email },
+    { icon: 'location_on', label: 'Location', value: site.address },
+  ].filter((item) => item.value);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -22,7 +24,7 @@ export default function Contact() {
     setSubmitStatus('idle');
 
     try {
-      const response = await fetch("https://formsubmit.co/ajax/Mihretmultimedia005@gmail.com", {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(site.formRecipientEmail)}`, {
         method: "POST",
         headers: { 
           'Content-Type': 'application/json',
@@ -37,6 +39,10 @@ export default function Contact() {
       });
 
       if (response.ok) {
+        // Also keep a copy for the admin inbox (best effort; email is the primary channel).
+        api.messages
+          .create({ ...formData, createdAt: new Date().toISOString(), read: false })
+          .catch(() => {});
         setSubmitStatus('success');
         setFormData({ name: '', email: '', message: '' });
       } else {
@@ -76,11 +82,11 @@ export default function Contact() {
 
       {/* Quick contact chips — mobile only */}
       <div className="flex gap-3 mb-8 md:hidden">
-        <a href="tel:+251902312888" className="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-primary text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
+        <a href={`tel:${site.phone.replace(/\s+/g, '')}`} className="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-primary text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
           <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>call</span>
           Call Us
         </a>
-        <a href="mailto:mihretmultimedia@gmail.com" className="flex items-center gap-2 bg-surface-container-low border border-outline-variant/20 rounded-full px-4 py-2 text-on-surface-variant text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
+        <a href={`mailto:${site.email}`} className="flex items-center gap-2 bg-surface-container-low border border-outline-variant/20 rounded-full px-4 py-2 text-on-surface-variant text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
           <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>mail</span>
           Email
         </a>

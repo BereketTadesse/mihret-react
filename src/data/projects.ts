@@ -4,7 +4,7 @@
 ──────────────────────────────────────────────────────────────────── */
 
 export interface Project {
-  id: number;
+  id: number | string;
   slug: string;
   title: string;
   type: string;
@@ -604,8 +604,8 @@ export const CATEGORIES: Category[] = [
 ];
 
 /** Helper: find a single project by category + slug */
-export function findProject(categoryId: string, slug: string) {
-  const cat = CATEGORIES.find((c) => c.id === categoryId);
+export function findProject(categoryId: string, slug: string, categories: Category[] = CATEGORIES) {
+  const cat = categories.find((c) => c.id === categoryId);
   if (!cat) return null;
   const proj = cat.projects.find((p) => p.slug === slug);
   return proj ? { category: cat, project: proj } : null;

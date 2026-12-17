@@ -3,12 +3,14 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useLenis } from 'lenis/react';
 import { findProject } from '../data/projects';
+import { useSiteContent } from '../content/siteContent';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import BlurText from '../components/animations/BlurText';
 
 export default function ProjectDetail() {
   const { categoryId, slug } = useParams<{ categoryId: string; slug: string }>();
   const navigate = useNavigate();
+  const { categories } = useSiteContent();
   const lenis = useLenis();
   const [activeImage, setActiveImage] = useState(0);
 
@@ -22,7 +24,7 @@ export default function ProjectDetail() {
     setActiveImage(0); // also reset to first image
   }, [slug, lenis]);
 
-  const result = findProject(categoryId ?? '', slug ?? '');
+  const result = findProject(categoryId ?? '', slug ?? '', categories);
 
   if (!result) {
     return (

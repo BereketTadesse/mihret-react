@@ -5,10 +5,12 @@ import RevealOnScroll from '../components/animations/RevealOnScroll';
 import StaggerChildren from '../components/animations/StaggerChildren';
 import BlurText from '../components/animations/BlurText';
 import { itemVariants, itemVariantsReduced } from '../components/animations/index';
-import { CATEGORIES } from '../data/projects';
+import { useSiteContent } from '../content/siteContent';
 
 export default function Home() {
   const navigate = useNavigate();
+  const { categories, clients, home } = useSiteContent();
+  const youtubeId = home.showreelYoutubeId;
   const [isPlaying, setIsPlaying] = useState(false);
   const playerRef = useRef<any>(null);
 
@@ -18,7 +20,7 @@ export default function Home() {
 
     const initPlayer = () => {
       playerRef.current = new (window as any).YT.Player('yt-player', {
-        videoId: YOUTUBE_ID,
+        videoId: youtubeId,
         playerVars: { autoplay: 1, rel: 0, modestbranding: 1 },
         events: {
           onStateChange: (event: any) => {
@@ -51,8 +53,8 @@ export default function Home() {
         playerRef.current = null;
       }
     };
-  }, [isPlaying]);
-  const allProjects = CATEGORIES.flatMap(c => c.projects.map(p => ({ ...p, categoryId: c.id })));
+  }, [isPlaying, youtubeId]);
+  const allProjects = categories.flatMap(c => c.projects.map(p => ({ ...p, categoryId: c.id })));
   const homeFeatured = allProjects.filter(p => p.featured);
   const displayProjects = homeFeatured.length >= 3 ? homeFeatured.slice(0, 3) : allProjects.slice(0, 3);
   const mainProject = displayProjects[0];
@@ -88,24 +90,6 @@ export default function Home() {
     tiltXRaw.set(0);
     tiltYRaw.set(0);
   };
-  const clients = [
-    { name: 'Abronet Business and Consultancy', logo: '/logo/Abronet Business and Consultancy.png' },
-    { name: 'Abronet Saccos', logo: '/logo/Abronet Saccos.png' },
-    { name: 'Adabay Food Consulting PLC', logo: '/logo/Adabay Food Consulting PLC.png' },
-    { name: 'Amy Beauty Salon', logo: '/logo/Amy Beauty Salon.png' },
-    { name: 'Canary Tube', logo: '/logo/Canary Tube.png' },
-    { name: 'Ethiopian Food Engineering Association', logo: '/logo/Ethiopian Food Engineering Association.png' },
-    { name: 'Feril`s Mad World', logo: '/logo/Feril`s Mad World.png' },
-    { name: 'Gojo Casting', logo: '/logo/Gojo Casting.png' },
-    { name: 'Kanfier Trading PLC', logo: '/logo/Kanfier Trading PLC.png' },
-    { name: 'Kedamawi Modeling School', logo: '/logo/Kedamawi Modeling School.png' },
-    { name: 'Promise Creative Studio', logo: '/logo/Promise Creative Studio.png' },
-    { name: 'Satela Charitable Organization', logo: '/logo/Satela Charitable Organization.png' },
-    { name: 'Saved To Save Charitable Organization', logo: '/logo/Saved To Save Charitable Organization.png' },
-    { name: 'TDS Multimedia', logo: '/logo/TDS Multimedia.png' },
-    { name: 'Tsedey Radio', logo: '/logo/Tsedey Radio.png' },
-  ];
-  const YOUTUBE_ID = 'Kca5W0qLxxU';
 
   return (
     <>
@@ -119,7 +103,7 @@ export default function Home() {
           <img
             className="w-full h-full object-cover scale-105"
             alt="Wide cinematic shot of a professional film set at night"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1MV9_BDpmlUDBBUrqh-nrIhSLvn4F_FejVP0cwj7KIe0bqKr24vB9w0wmGnGvtjcXt1_saY7FRsWLLgOuRuWa_lyNR_SuzfRRcPzxmm5l_G6QyPfZDf-pV09ll3BbAXq2QxDiaEqOHU2AlhrGwAdg8KYXxC7ixnv0pMbw3gKK7LJ8euMRgLlF1XVuy4euuPkxmJlQn2ps-WzL9iL6Ck8kXpqhxvPQNuFpN2Delo77OAs4vOkLeaB8k2_4UuozIEF1hF39C1sxvQe9"
+            src={home.heroImage}
           />
         </div>
 
@@ -139,7 +123,7 @@ export default function Home() {
 
           {/* Paragraph */}
           <BlurText
-            text="A premier multimedia and film production company established to deliver comprehensive services. Founded by visionary women and dedicated to excellence."
+            text={home.heroText}
             delay={60}
             stepDuration={0.45}
             animateBy="words"
@@ -237,20 +221,18 @@ export default function Home() {
 
             <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 
-            <p className="mx-auto mt-8 max-w-3xl text-sm leading-7 text-on-surface/78 sm:text-[15px] sm:leading-8 md:text-base">
-              A premier multimedia and film production company, licensed in Ethiopia, Addis Ababa, established to deliver comprehensive media, film, event, communication, and digital marketing services.
-            </p>
-
-            <p className="mx-auto mt-1 max-w-3xl text-sm leading-7 text-on-surface/78 sm:text-[15px] sm:leading-8 md:text-base">
-              Founded by visionary women, our company prides itself on diversity and innovation, with a team of talented professionals dedicated to excellence in every project we undertake.
-            </p>
+            {home.aboutParagraphs.filter(Boolean).map((paragraph, i) => (
+              <p key={i} className={`mx-auto ${i === 0 ? 'mt-8' : 'mt-1'} max-w-3xl text-sm leading-7 text-on-surface/78 sm:text-[15px] sm:leading-8 md:text-base`}>
+                {paragraph}
+              </p>
+            ))}
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <span className="rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.22em] text-primary">
-                Est. 2015
+                {home.established}
               </span>
               <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-on-surface/75">
-                Addis Ababa, Ethiopia
+                {home.location}
               </span>
             </div>
           </motion.div>
@@ -290,7 +272,7 @@ export default function Home() {
                   <img
                     className="h-[380px] w-full object-cover opacity-75 transition-transform duration-700 group-hover:scale-105 md:h-[520px]"
                     alt="Showreel preview backdrop"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1MV9_BDpmlUDBBUrqh-nrIhSLvn4F_FejVP0cwj7KIe0bqKr24vB9w0wmGnGvtjcXt1_saY7FRsWLLgOuRuWa_lyNR_SuzfRRcPzxmm5l_G6QyPfZDf-pV09ll3BbAXq2QxDiaEqOHU2AlhrGwAdg8KYXxC7ixnv0pMbw3gKK7LJ8euMRgLlF1XVuy4euuPkxmJlQn2ps-WzL9iL6Ck8kXpqhxvPQNuFpN2Delo77OAs4vOkLeaB8k2_4UuozIEF1hF39C1sxvQe9"
+                    src={home.showreelImage}
                   />
                   <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center">
                     <motion.div
@@ -464,11 +446,7 @@ export default function Home() {
               </motion.h3>
             </div>
             <StaggerChildren staggerDelay={0.1} containerDelay={0.1}>
-              {[
-                { icon: 'theaters', title: 'Post-Production', body: 'High-end color grading, visual effects, and sound design tailored for cinematic delivery.' },
-                { icon: 'camera_roll', title: 'Cinematography', body: 'World-class lighting and camera work using industry-leading equipment.' },
-                { icon: 'groups', title: 'Direction', body: 'Visionary leadership that transforms scripts into visceral on-screen experiences.' },
-              ].map((service) => (
+              {home.highlights.map((service) => (
                 <motion.div key={service.title} variants={iv} className="flex gap-8 group mb-12 last:mb-0">
                   <div className="flex-shrink-0 w-16 h-16 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors duration-500">
                     <span className="material-symbols-outlined text-3xl">{service.icon}</span>
@@ -484,14 +462,14 @@ export default function Home() {
  
           <RevealOnScroll delay={0.15} className="lg:w-1/2 grid grid-cols-2 gap-3 md:gap-4">
             <div className="h-48 sm:h-64 md:h-full group overflow-hidden rounded-sm bg-black/20">
-              <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 3" src="/BEHIND%20THE%20SCENE/BTS%203.png" />
+              <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 3" src={home.btsImages[0]} />
             </div>
             <div className="flex flex-col gap-3 md:gap-4 mt-8 md:mt-12">
               <div className="h-32 sm:h-40 md:h-64 group overflow-hidden rounded-sm bg-black/20">
-                <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 4" src="/BEHIND%20THE%20SCENE/BTS%204.png" />
+                <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 4" src={home.btsImages[1]} />
               </div>
               <div className="h-28 sm:h-36 md:flex-1 group overflow-hidden rounded-sm bg-black/20">
-                <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 5" src="/BEHIND%20THE%20SCENE/BTS%205.png" />
+                <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 5" src={home.btsImages[2]} />
               </div>
             </div>
           </RevealOnScroll>

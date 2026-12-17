@@ -2,29 +2,16 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import BlurText from '../components/animations/BlurText';
-
-type TeamMember = {
-  name: string; role: string; focus: string; experience: string;
-  highlights: string; photo: string; accent: string;
-};
+import { useSiteContent } from '../content/siteContent';
 
 export default function About() {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const team: TeamMember[] = [
-    { name: 'Yemeseret Tsegaw', role: 'Founder & Production Manager', focus: 'TV show directing and event organizing', experience: '6 years', highlights: 'Teamwork, leadership, creativity, and problem-solving.', photo: '/team-doc-images/image1.png', accent: 'Studio Lead' },
-    { name: 'Yonatan Worku', role: 'General Manager, Cinematographer & Editor', focus: 'Film making, editing, graphics design, and digital marketing', experience: '4 years', highlights: 'Adobe Premiere Pro, After Effects, Illustrator, Photoshop, and Canva.', photo: '/team-doc-images/image2.png', accent: 'Visual Direction' },
-    { name: 'Betelhem Asmamaw', role: 'Actor, Scriptwriter & Director', focus: 'Film making, directing, and event organizing', experience: 'Documented in team profile', highlights: 'Creativity, teamwork, leadership, and production support.', photo: '/team-doc-images/image3.png', accent: 'Performance & Story' },
-    { name: 'Sead Hassen', role: 'VFX Artist, Motion Designer & Editor', focus: 'Film making, video editing, and motion design', experience: 'Documented in team profile', highlights: 'Post-production craft and visual storytelling support.', photo: '/team-doc-images/image4.png', accent: 'Post Production' },
-    { name: 'Eyerusalem Gezaheng', role: 'Web Developer, Content Creator & Digital Marketer', focus: 'Digital marketing, social media management, and web development', experience: 'Documented in team profile', highlights: 'Software Engineering background from Bahirdar University.', photo: '/team-doc-images/image5.png', accent: 'Digital Growth' },
-    { name: 'Mintesnot Desaleng', role: 'Cinematographer & Graphics Designer', focus: 'Film making and video editing', experience: 'Documented in team profile', highlights: 'Creative support across camera and design workflows.', photo: '/team-doc-images/image6.png', accent: 'Camera & Design' },
-    { name: 'Natnael Worku', role: 'Photography & Photo Editing', focus: 'Film making, photography, and photo editing', experience: 'Documented in team profile', highlights: 'Teamwork, creativity, and visual support across production.', photo: '/team-doc-images/image7.png', accent: 'Photo Support' },
-    { name: 'Betelhem Zemecha', role: 'Script Writer & Director', focus: 'Film making, script writing, and content creation', experience: '4 years', highlights: 'Fade In, MS Word, CapCut, and Adobe Photoshop.', photo: '/team-doc-images/image8.jpg', accent: 'Script & Direction' },
-    { name: 'Natnael Gezaheng', role: 'Cinematographer & Set Designer', focus: 'Film making and photography', experience: '4 years', highlights: 'CapCut, Adobe Photoshop, and Adobe Premiere Pro.', photo: '/team-doc-images/image9.png', accent: 'Set & Camera' },
-  ];
+  const { team } = useSiteContent();
 
   const getWrappedIndex = (index: number) => (index + team.length) % team.length;
-  const activeMember = team[activeIndex];
+  const activeMember = team[activeIndex % Math.max(team.length, 1)];
+  if (!activeMember) return null;
 
   // On mobile: show 1, on sm: show 2, on xl: show 4
   const visibleMembers = [
@@ -112,7 +99,7 @@ export default function About() {
 
               <div className="flex items-center gap-2">
                 {team.map((member, index) => (
-                  <button key={member.name} type="button" onClick={() => setActiveIndex(index)} aria-label={`Show ${member.name}`}
+                  <button key={member.id} type="button" onClick={() => setActiveIndex(index)} aria-label={`Show ${member.name}`}
                     className={`h-1.5 rounded-full transition-all duration-300 ${index === activeIndex ? 'w-8 md:w-10 bg-primary' : 'w-3 md:w-4 bg-outline-variant/50 hover:bg-primary/60'}`} />
                 ))}
               </div>

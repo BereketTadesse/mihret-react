@@ -4,19 +4,10 @@ import RevealOnScroll from '../components/animations/RevealOnScroll';
 import StaggerChildren from '../components/animations/StaggerChildren';
 import BlurText from '../components/animations/BlurText';
 import { itemVariants, itemVariantsReduced } from '../components/animations/index';
-
-const services = [
-  { icon: 'movie', title: 'Event orginizing and production', body: 'We plan, manage, and execute events from concept to completion, delivering seamless experiences through creative design, professional coordination, and high-quality production services.', img: '/services/Event orginizing and production.png', alt: 'Event orginizing and production' },
-  { icon: 'event', title: 'movies and documentaries', body: 'We create compelling films and documentaries that tell powerful stories, combining creative vision, professional production, and high-quality editing to deliver impactful visual content.', img: '/services/movies and documentaries.png', alt: 'movies and documentaries' },
-  { icon: 'live_tv', title: 'Tv Shows And Commercials', body: 'We produce engaging TV shows and high-impact commercials, combining creative storytelling, strategic messaging, and professional production to capture and retain audience attention.', img: '/services/Tv Shows And Commercials.png', alt: 'Tv Shows And Commercials' },
-  { icon: 'ads_click', title: 'photo And Video service', body: 'We capture life\'s most important moments with high-quality photography and videography, delivering timeless visuals that preserve memories with creativity and precision.', img: '/services/photo And Video service.png', alt: 'photo And Video service' },
-  { icon: 'auto_awesome', title: 'portrait Creatives', body: 'We create visually striking portrait and creative content tailored for individuals and brands, specializing in reels, fashion, model portfolios, and product photography that stand out.', img: '/services/portrait Creatives.png', alt: 'portrait Creatives' },
-  { icon: 'photo_camera', title: 'Digital Marketing and Web Development', body: 'We provide result-driven digital marketing solutions, including content creation, social media management, targeted campaigns, and website development to grow brand visibility, strengthen your online presence, and drive engagement.', img: '/services/Digital Marketing.png', alt: 'Digital Marketing and Web Development' },
-  { icon: 'campaign', title: 'Graphics design And Editing services', body: 'We deliver creative graphic design and professional editing solutions, producing visually appealing content that enhances brand identity and communicates messages effectively.', img: '/services/Graphics design And Editing services.png', alt: 'Graphics design And Editing services' },
-  { icon: 'videocam', title: 'Youtube Managment', body: 'We offer complete YouTube channel management, including content planning, video optimization, uploading, and performance tracking to grow your audience and maximize engagement.', img: '/services/Youtube Managment.png', alt: 'Youtube Managment' },
-];
+import { useSiteContent } from '../content/siteContent';
 
 export default function Services() {
+  const { services } = useSiteContent();
   const prefersReduced = useReducedMotion();
   const iv = prefersReduced ? itemVariantsReduced : itemVariants;
 
@@ -45,12 +36,12 @@ export default function Services() {
       {/* Services Grid */}
       <StaggerChildren staggerDelay={0.07} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
         {services.map((svc) => (
-          <motion.div key={svc.title} variants={iv}
+          <motion.div key={svc.id} variants={iv}
             className="group relative aspect-[3/2] sm:aspect-[3/4] md:aspect-[4/5] overflow-hidden rounded-xl bg-surface-container-low shadow-2xl"
             whileHover={{ y: -6, boxShadow: '0 36px 60px rgba(0,0,0,0.28)' }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
             <div className="absolute inset-0 z-0 scale-110 transition-transform duration-700 group-hover:scale-100 opacity-100">
-              <img className="w-full h-full object-cover" alt={svc.alt} src={svc.img} />
+              <img className="w-full h-full object-cover" alt={svc.title} src={svc.img} />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
             <div className="absolute inset-0 z-20 p-4 md:p-8 flex flex-col justify-end border border-outline-variant/10 backdrop-blur-[1px] group-hover:backdrop-blur-none transition-all">

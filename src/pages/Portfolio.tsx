@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { CATEGORIES, type Category, type Project } from '../data/projects';
+import type { Category, Project } from '../data/projects';
+import { useSiteContent } from '../content/siteContent';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import BlurText from '../components/animations/BlurText';
 
@@ -217,13 +218,15 @@ function EmptyCategoryPlaceholder({ category }: { category: Category }) {
 
 /* ── Main Component ─────────────────────────────────────────────────── */
 export default function Portfolio() {
-  const [activeCategory, setActiveCategory] = useState('movies-documentaries');
+  const { categories } = useSiteContent();
+  const [activeCategory, setActiveCategory] = useState(categories[0]?.id ?? '');
   const prefersReduced = useReducedMotion();
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const activeCat = CATEGORIES.find((c) => c.id === activeCategory)!;
+  const activeCat: Category = categories.find((c) => c.id === activeCategory) ??
+    categories[0] ?? { id: '', label: 'Portfolio', icon: 'movie', accent: 'from-primary to-primary-container', tagline: '', serviceImage: '', serviceDescription: '', projects: [] };
   const featured = activeCat.projects.find((p) => p.featured);
-  const rest = activeCat.projects.filter((p) => !p.featured);
+  const rest = activeCat.projects.filter((p) => p !== featured);
 
   const handleSelect = (id: string) => {
     setActiveCategory(id);
@@ -271,8 +274,8 @@ export default function Portfolio() {
         {/* ── Mobile category chip strip (hidden on lg+) ─────────────── */}
         <div className="lg:hidden px-4 pb-4 pt-2">
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-            {CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat.id;
+            {categories.map((cat) => {
+              const isActive = activeCat.id === cat.id;
               return (
                 <button
                   key={cat.id}
@@ -304,8 +307,8 @@ export default function Portfolio() {
               <p className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/60 px-1 mb-3">
                 Service Categories
               </p>
-              {CATEGORIES.map((cat) => {
-                const isActive = activeCategory === cat.id;
+              {categories.map((cat) => {
+                const isActive = activeCat.id === cat.id;
                 return (
                   <motion.button
                     key={cat.id}
