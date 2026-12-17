@@ -73,6 +73,17 @@ describe('Auth', () => {
     expect(res.body.user).toEqual({ email: 'boss@test.com', name: 'Boss', role: 'super_admin' });
   });
 
+  it('sends security headers and hides the framework', async () => {
+    const res = await http.get('/categories').expect(200);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+
+  it('rejects an unknown email with the same 401 as a wrong password', async () => {
+    const res = await http.post('/auth/login').send({ email: 'nobody@test.com', password: 'nope' }).expect(401);
+    expect(res.body.message).toBe('Wrong email or password');
+  });
+
   it('rejects a wrong password with 401', () =>
     http.post('/auth/login').send({ email: 'boss@test.com', password: 'nope' }).expect(401));
 

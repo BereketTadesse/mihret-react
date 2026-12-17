@@ -6,6 +6,9 @@ import { Repository } from 'typeorm';
 import { Role } from '../../common/constants/roles';
 import { User } from './user.entity';
 
+/** A cost-12 bcrypt hash of a random string, so the dummy check takes as long as a real one. */
+const DUMMY_HASH = bcrypt.hashSync(Math.random().toString(36), 12);
+
 /** Data access for admin accounts. Permission rules live in AdminsService and SettingsService. */
 @Injectable()
 export class UsersService implements OnApplicationBootstrap {
@@ -108,5 +111,11 @@ export class UsersService implements OnApplicationBootstrap {
 
   verifyPassword(user: User, password: string) {
     return bcrypt.compare(password, user.passwordHash);
+  }
+
+  /** Same cost as a real check, always false. Used for unknown emails at login. */
+  async verifyDummyPassword(password: string) {
+    await bcrypt.compare(password, DUMMY_HASH);
+    return false;
   }
 }

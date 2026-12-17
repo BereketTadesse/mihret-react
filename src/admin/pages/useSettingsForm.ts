@@ -9,10 +9,14 @@ export function useSettingsForm<T>(source: SingletonApi<T>) {
   const { toast } = useFeedback();
   const [draft, setDraft] = useState<T | null>(null);
   const [saved, setSaved] = useState<T | null>(null);
+  const [adopted, setAdopted] = useState<T | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Adopt freshly loaded data (derived state, no effect needed).
-  if (data && data !== saved) {
+  // Adopt freshly loaded data once (derived state, no effect needed). Compared
+  // against `adopted`, not `saved`: after a save, `saved` is the server's reply,
+  // and comparing with it would copy the stale first load back into the form.
+  if (data && data !== adopted) {
+    setAdopted(data);
     setSaved(data);
     setDraft(structuredClone(data));
   }

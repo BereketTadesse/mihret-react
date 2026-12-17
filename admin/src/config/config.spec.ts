@@ -16,6 +16,18 @@ describe('validateEnv (startup checks)', () => {
     expect(() => validateEnv({ NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(32) })).not.toThrow();
   });
 
+  it('refuses the example admin password in production', () => {
+    const prod = { NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(32) };
+    expect(() => validateEnv({ ...prod, ADMIN_PASSWORD: 'change-me-now' })).toThrow('ADMIN_PASSWORD');
+    expect(() => validateEnv({ ...prod, ADMIN_PASSWORD: 'short' })).toThrow('ADMIN_PASSWORD');
+    expect(() => validateEnv({ ...prod, ADMIN_PASSWORD: 'a-long-real-password' })).not.toThrow();
+    expect(() => validateEnv({ JWT_SECRET: 'dev', ADMIN_PASSWORD: 'change-me-now' })).not.toThrow(); // dev is fine
+  });
+
+  it('refuses public API docs in production', () => {
+    expect(() => validateEnv({ NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(32), SWAGGER_ENABLED: 'true' })).toThrow('SWAGGER_ENABLED');
+  });
+
   it('refuses an unknown database type', () => {
     expect(() => validateEnv({ JWT_SECRET: 'x', DB_TYPE: 'mongodb' })).toThrow('DB_TYPE must be');
   });
@@ -51,9 +63,13 @@ describe('configuration', () => {
     expect(c.uploads.maxBytes).toBe(2 * 1024 * 1024);
   });
 
-  it('turns Swagger off in production unless asked for', () => {
+  it('turns Swagger off in production by default', () => {
     expect(withEnv({ NODE_ENV: 'production' }).swaggerEnabled).toBe(false);
-    expect(withEnv({ NODE_ENV: 'production', SWAGGER_ENABLED: 'true' }).swaggerEnabled).toBe(true);
+  });
+
+  it('defaults to one trusted proxy and one-day tokens', () => {
+    expect(withEnv({})).toMatchObject({ trustProxy: 1, jwt: { expiresIn: '1d' } });
+    expect(withEnv({ TRUST_PROXY: '0' }).trustProxy).toBe(0);
   });
 });
 

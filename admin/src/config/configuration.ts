@@ -6,11 +6,17 @@ export default () => ({
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
+  /**
+   * How many reverse proxies sit in front of the app (cPanel/Passenger, nginx).
+   * Rate limits key on the client IP taken from X-Forwarded-For, so this must
+   * match the real setup: 0 if the app is reached directly, or anyone can fake their IP.
+   */
+  trustProxy: parseInt(process.env.TRUST_PROXY ?? '1', 10),
   /** API docs at /docs. On by default, except when NODE_ENV=production. */
   swaggerEnabled: (process.env.SWAGGER_ENABLED ?? (process.env.NODE_ENV === 'production' ? 'false' : 'true')) === 'true',
   jwt: {
     secret: process.env.JWT_SECRET ?? '',
-    expiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
+    expiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   },
   admin: {
     email: process.env.ADMIN_EMAIL ?? '',

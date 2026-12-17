@@ -13,7 +13,9 @@ export class AuthService {
 
   async login(email: string, password: string) {
     const user = await this.users.findByEmailWithPassword(email);
-    if (!user || !(await this.users.verifyPassword(user, password))) {
+    // Check a dummy hash for unknown emails so response time does not reveal which emails exist.
+    const ok = user ? await this.users.verifyPassword(user, password) : await this.users.verifyDummyPassword(password);
+    if (!user || !ok) {
       throw new UnauthorizedException('Wrong email or password');
     }
     return { accessToken: await this.issueToken(user), user: toPublicUser(user) };

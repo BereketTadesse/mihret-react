@@ -21,7 +21,7 @@ Log in with `POST /auth/login`, click **Authorize**, paste the `accessToken`, an
 endpoint can be tried from the page. Each summary starts with who may call it
 (Public / Admin / Super admin). Request schemas come from the DTOs automatically
 (`@nestjs/swagger` CLI plugin in `nest-cli.json`), so validation rules and docs stay in sync.
-Docs are on unless `NODE_ENV=production`; set `SWAGGER_ENABLED=true|false` to override.
+Docs are on unless `NODE_ENV=production`; set `SWAGGER_ENABLED=false` to turn them off in development. In production the server refuses to start with `SWAGGER_ENABLED=true`, a weak `JWT_SECRET`, or the example `ADMIN_PASSWORD`.
 
 The first account is created on startup from `ADMIN_EMAIL` / `ADMIN_PASSWORD` as the
 **super admin**, when no admin exists yet. Change that password afterwards.
