@@ -269,7 +269,7 @@ export default function Home() {
                   <div className="absolute inset-y-0 right-0 w-[18%] bg-gradient-to-l from-black/80 via-black/45 to-transparent z-10" />
                   <div className="absolute inset-y-[8%] left-[7%] w-[12%] rounded-t-[999px] border border-white/8 bg-gradient-to-b from-white/10 via-black/35 to-black/55 shadow-[inset_0_0_35px_rgba(255,255,255,0.05)] z-10" />
                   <div className="absolute inset-y-[8%] right-[7%] w-[12%] rounded-t-[999px] border border-white/8 bg-gradient-to-b from-white/10 via-black/35 to-black/55 shadow-[inset_0_0_35px_rgba(255,255,255,0.05)] z-10" />
-                  <img
+                  <img loading="lazy" decoding="async"
                     className="h-[380px] w-full object-cover opacity-75 transition-transform duration-700 group-hover:scale-105 md:h-[520px]"
                     alt="Showreel preview backdrop"
                     src={home.showreelImage}
@@ -323,7 +323,7 @@ export default function Home() {
               onClick={() => navigate(`/portfolio/${mainProject.categoryId}/${mainProject.slug}`)}
               className="md:col-span-8 group relative overflow-hidden bg-black rounded-lg shadow-2xl cursor-pointer flex items-center justify-center border border-white/5 min-h-[260px] md:min-h-0"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 className="w-full h-full object-contain bg-black transition-transform duration-700 group-hover:scale-[1.02]"
                 alt={mainProject.title}
                 src={mainProject.images[0]}
@@ -345,7 +345,7 @@ export default function Home() {
                 onClick={() => navigate(`/portfolio/${sideProject1.categoryId}/${sideProject1.slug}`)}
                 className="flex-1 group relative overflow-hidden bg-black rounded-lg shadow-xl cursor-pointer flex items-center justify-center border border-white/5 min-h-[150px] md:min-h-0"
               >
-                <img
+                <img loading="lazy" decoding="async"
                   className="w-full h-full object-contain bg-black transition-transform duration-700 group-hover:scale-[1.03]"
                   alt={sideProject1.title}
                   src={sideProject1.images[0]}
@@ -363,7 +363,7 @@ export default function Home() {
                 onClick={() => navigate(`/portfolio/${sideProject2.categoryId}/${sideProject2.slug}`)}
                 className="flex-1 group relative overflow-hidden bg-black rounded-lg shadow-xl cursor-pointer flex items-center justify-center border border-white/5 min-h-[150px] md:min-h-0"
               >
-                <img
+                <img loading="lazy" decoding="async"
                   className="w-full h-full object-contain bg-black transition-transform duration-700 group-hover:scale-[1.03]"
                   alt={sideProject2.title}
                   src={sideProject2.images[0]}
@@ -408,7 +408,7 @@ export default function Home() {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     <div className="relative z-10 h-full flex flex-col items-center justify-center gap-4 p-5 md:p-6">
                       <div className="h-16 md:h-20 w-full flex items-center justify-center">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={client.logo}
                           alt={`${client.name} logo`}
                           className="max-h-full max-w-full object-contain transition-all duration-300"
@@ -462,14 +462,14 @@ export default function Home() {
  
           <RevealOnScroll delay={0.15} className="lg:w-1/2 grid grid-cols-2 gap-3 md:gap-4">
             <div className="h-48 sm:h-64 md:h-full group overflow-hidden rounded-sm bg-black/20">
-              <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 3" src={home.btsImages[0]} />
+              <img loading="lazy" decoding="async" className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 3" src={home.btsImages[0]} />
             </div>
             <div className="flex flex-col gap-3 md:gap-4 mt-8 md:mt-12">
               <div className="h-32 sm:h-40 md:h-64 group overflow-hidden rounded-sm bg-black/20">
-                <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 4" src={home.btsImages[1]} />
+                <img loading="lazy" decoding="async" className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 4" src={home.btsImages[1]} />
               </div>
               <div className="h-28 sm:h-36 md:flex-1 group overflow-hidden rounded-sm bg-black/20">
-                <img className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 5" src={home.btsImages[2]} />
+                <img loading="lazy" decoding="async" className="w-full h-full object-cover grayscale transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0" alt="Behind the scene 5" src={home.btsImages[2]} />
               </div>
             </div>
           </RevealOnScroll>

@@ -68,7 +68,7 @@ export default function About() {
                     <div className="relative z-10 p-2.5 md:p-3">
                       <div className={`relative overflow-hidden rounded-[0.85rem] md:rounded-[1rem] ${isActive ? 'bg-black/10' : 'bg-primary/5'}`}
                         style={{ height: isActive ? '280px' : '240px' }}>
-                        <img src={member.photo} alt={member.name} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                        <img loading="lazy" decoding="async" src={member.photo} alt={member.name} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
                         <div className={`absolute inset-0 ${isActive ? 'bg-gradient-to-t from-black/30 to-transparent' : 'bg-gradient-to-t from-black/20 to-transparent'}`} />
                         <div className="absolute top-2.5 right-2.5 md:top-3 md:right-3 flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md">
                           <span className={`material-symbols-outlined text-[13px] md:text-[15px] ${isActive ? 'text-white' : 'text-on-surface'}`}>north_east</span>

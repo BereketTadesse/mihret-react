@@ -168,7 +168,7 @@ export default function ProjectDetail() {
                       onClick={() => setActiveImage(i)}
                       transition={{ type: 'spring', stiffness: 250, damping: 26 }}
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={img}
                         alt={`Still ${i + 1}`}
                         className="w-full object-contain transition-opacity duration-500 group-hover:opacity-90"
@@ -268,7 +268,7 @@ export default function ProjectDetail() {
                     className="group block rounded-2xl overflow-hidden border border-outline-variant/15 bg-surface-container-lowest hover:border-primary/30 transition-all duration-300"
                   >
                     <div className="aspect-video overflow-hidden relative bg-black">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={sib.images[0]}
                         alt={sib.title}
                         className="w-full h-full object-contain transition-opacity duration-500 group-hover:opacity-90"

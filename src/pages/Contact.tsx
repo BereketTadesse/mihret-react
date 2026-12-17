@@ -116,7 +116,7 @@ export default function Contact() {
 
             {/* Decorative image */}
             <div className="hidden lg:block h-64 w-full rounded-xl overflow-hidden relative">
-              <img
+              <img loading="lazy" decoding="async"
                 className="w-full h-full object-cover opacity-40 grayscale hover:grayscale-0 transition-all duration-700"
                 alt="Abstract cinematic light leaks"
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuCA3T1p39m-UqxpGamiTg5xCNm2AYg0E0r6907cBph5jOXVbX0b6lXTFPWAVAhlrC7534JTRRkLCGqOTMOmqGcUwiuOIxldSv9E8dh2iskQfUFDSHYU8LPFrm8xtdQFuqLwV63ZdOc3yB1fPDF1zRYUJuV8XPIVsAYJEGxfDAeX1vc3Oazm9mG-cap790UqDd4snTXGlJytPpnPZy95cwPawrxtg1BMgmZ7Q6hHbtkNk5ZohoE_2-vN3JoofS8Y7-pVpgU8Et0Gd7Iw"

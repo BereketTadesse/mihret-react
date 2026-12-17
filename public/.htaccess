@@ -3,9 +3,18 @@
   DirectorySlash Off
 </IfModule>
 
+AddType image/webp .webp
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Serve the compressed copy ("photo.png.webp", made at build time) to browsers that support WebP.
+  # The address stays "photo.png", so links in the database and the code do not change.
+  RewriteCond %{HTTP_ACCEPT} image/webp
+  RewriteCond %{REQUEST_FILENAME}.webp -f
+  RewriteRule ^(.+\.(?:png|jpe?g))$ $1.webp [NC,L]
+
   RewriteRule ^index\.html$ - [L]
   # A page address that matches an image folder (e.g. /services) must open the page, not the folder
   RewriteCond %{REQUEST_FILENAME} -d
@@ -15,4 +24,26 @@
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME} !-l
   RewriteRule . /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # The same image address can return PNG or WebP depending on the browser
+  <FilesMatch "\.(png|jpe?g|webp)$">
+    Header append Vary Accept
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # Page shell: always check for a new version, so deploys show up immediately
+  ExpiresByType text/html "access plus 0 seconds"
+  # Built JS/CSS have a content hash in their names, so they can be cached for a year
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  # Photos and logos
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
 </IfModule>

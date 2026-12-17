@@ -1,0 +1,7 @@
+# Mihret Multimedia: rules for search engines
+User-agent: *
+Allow: /
+# The admin panel is private and should not appear in search results
+Disallow: /admin
+
+Sitemap: https://mihretmultimedia.com/sitemap.xml

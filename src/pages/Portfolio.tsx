@@ -45,7 +45,7 @@ function FeaturedCard({
             animate={{ opacity: hovered ? 1 : 0.55, scale: hovered ? 1.04 : 1 }}
             transition={{ duration: 0.4 }}
           >
-            <img src={project.images[1]} alt="Still" className="w-full h-full object-contain bg-black" />
+            <img loading="lazy" decoding="async" src={project.images[1]} alt="Still" className="w-full h-full object-contain bg-black" />
           </motion.div>
         )}
 
@@ -141,7 +141,7 @@ function ProjectCard({
     >
       {/* Image */}
       <div className="aspect-video overflow-hidden relative bg-black">
-        <img
+        <img loading="lazy" decoding="async"
           src={project.images[0]}
           alt={project.title}
           className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
@@ -151,7 +151,7 @@ function ProjectCard({
         {/* Dual image hint */}
         {project.images[1] && (
           <div className="absolute bottom-4 right-4 w-16 h-10 rounded-lg overflow-hidden border border-white/25 opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-xl">
-            <img src={project.images[1]} alt="" className="w-full h-full object-contain bg-black" />
+            <img loading="lazy" decoding="async" src={project.images[1]} alt="" className="w-full h-full object-contain bg-black" />
           </div>
         )}
 
