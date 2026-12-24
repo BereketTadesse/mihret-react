@@ -25,7 +25,6 @@ export default function ContactPage() {
   const validate = (d: SiteSettings) => {
     if (!d.phone.trim()) return 'Phone is required';
     if (!isEmail(d.email)) return 'Enter a valid public email';
-    if (!isEmail(d.formRecipientEmail)) return 'Enter a valid email for contact-form messages';
     const badLink = SOCIALS.find((s) => d.social[s.key] && !/^https?:\/\//i.test(d.social[s.key]));
     if (badLink) return `${badLink.label} link must start with https://`;
     return null;
@@ -67,9 +66,6 @@ export default function ContactPage() {
             </Field>
             <Field label="Address" hint="Line breaks are kept">
               <TextArea rows={2} value={draft.address} onChange={(e) => set('address', e.target.value)} />
-            </Field>
-            <Field label="Send contact-form messages to" required hint="Not shown on the site">
-              <TextInput type="email" value={draft.formRecipientEmail} onChange={(e) => set('formRecipientEmail', e.target.value)} />
             </Field>
           </div>
         </Card>

@@ -85,6 +85,7 @@ export interface SiteSettings {
   phone: string;
   email: string;
   address: string;
+  /** No longer used: contact messages go to the admin inbox. Kept because the backend still expects it. */
   formRecipientEmail: string;
   footerTagline: string;
   social: {
