@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import StaggerChildren from '../components/animations/StaggerChildren';
@@ -10,9 +10,9 @@ import { api } from '../content/api';
 export default function Contact() {
   const { site } = useSiteContent();
   const contactDetails = [
-    { icon: 'call', label: 'Phone', value: site.phone },
-    { icon: 'mail', label: 'Email', value: site.email },
-    { icon: 'location_on', label: 'Location', value: site.address },
+    { icon: 'call', label: 'Phone', value: site.phone, href: `tel:${site.phone.replace(/\s+/g, '')}` },
+    { icon: 'mail', label: 'Email', value: site.email, href: `mailto:${site.email}` },
+    { icon: 'location_on', label: 'Location', value: site.address, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.replace(/\n/g, ' '))}` },
   ].filter((item) => item.value);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,7 +56,7 @@ export default function Contact() {
   };
 
   return (
-    <main className="min-h-screen pt-24 md:pt-32 pb-32 md:pb-40 px-4 md:px-6 max-w-7xl mx-auto font-body">
+    <main className="min-h-screen pt-28 md:pt-40 pb-32 md:pb-40 px-4 md:px-6 max-w-7xl mx-auto font-body">
 
       {/* Hero */}
       <section className="mb-10 md:mb-20">
@@ -82,32 +82,38 @@ export default function Contact() {
 
       {/* Quick contact chips — mobile only */}
       <div className="flex gap-3 mb-8 md:hidden">
-        <a href={`tel:${site.phone.replace(/\s+/g, '')}`} className="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-primary text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
+        <a href={`tel:${site.phone.replace(/\s+/g, '')}`} className="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-5 py-3 text-primary text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
           <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>call</span>
           Call Us
         </a>
-        <a href={`mailto:${site.email}`} className="flex items-center gap-2 bg-surface-container-low border border-outline-variant/20 rounded-full px-4 py-2 text-on-surface-variant text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
+        <a href={`mailto:${site.email}`} className="flex items-center gap-2 bg-surface-container-low border border-outline-variant/20 rounded-full px-5 py-3 text-on-surface-variant text-xs font-bold uppercase tracking-wider active:scale-95 transition-transform">
           <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>mail</span>
           Email
         </a>
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-12 lg:gap-24 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-12 xl:gap-24 items-start [&>*]:min-w-0">
 
         {/* Left — Contact Details */}
         <RevealOnScroll delay={0.1}>
           <div className="space-y-6 md:space-y-12">
-            <div className="bg-surface-variant/40 backdrop-blur-2xl p-5 md:p-10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-outline-variant/15">
+            <div className="bg-surface-variant/40 backdrop-blur-2xl p-5 md:p-10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.16)] transition-colors duration-500 hover:border-primary/30 border border-outline-variant/15">
               <StaggerChildren staggerDelay={0.1} containerDelay={0.05}>
                 {contactDetails.map((item) => (
-                  <motion.div key={item.label} variants={itemVariants} className="flex items-start gap-4 md:gap-6 mb-6 md:mb-10 last:mb-0">
-                    <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-primary/10 rounded-lg flex-shrink-0">
-                      <span className="material-symbols-outlined text-primary text-lg md:text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>{item.icon}</span>
+                  <motion.div key={item.label} variants={itemVariants} className="group flex items-start gap-4 md:gap-6 mb-6 md:mb-10 last:mb-0">
+                    <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-primary/10 text-primary rounded-lg flex-shrink-0 transition-all duration-300 group-hover:bg-primary group-hover:text-on-primary group-hover:-rotate-6">
+                      <span className="material-symbols-outlined text-lg md:text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>{item.icon}</span>
                     </div>
-                    <div>
-                      <p className="font-label text-primary uppercase tracking-[0.1em] text-[10px] md:text-xs mb-1">{item.label}</p>
-                      <p className="text-base md:text-xl font-headline font-semibold whitespace-pre-line">{item.value}</p>
+                    <div className="min-w-0">
+                      <p className="font-label text-primary uppercase tracking-[0.1em] text-[11px] md:text-xs mb-1">{item.label}</p>
+                      <a
+                        href={item.href}
+                        {...(item.icon === 'location_on' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        className="block py-1.5 text-base md:text-xl font-headline font-semibold whitespace-pre-line [overflow-wrap:anywhere] transition-colors hover:text-primary active:text-primary"
+                      >
+                        {item.value}
+                      </a>
                     </div>
                   </motion.div>
                 ))}
@@ -128,7 +134,7 @@ export default function Contact() {
 
         {/* Right — Form */}
         <RevealOnScroll delay={0.2}>
-          <div className="bg-surface-variant/40 backdrop-blur-2xl p-5 md:p-10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-outline-variant/15">
+          <div className="bg-surface-variant/40 backdrop-blur-2xl p-5 md:p-10 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.16)] transition-colors duration-500 hover:border-primary/30 border border-outline-variant/15">
             <form className="space-y-6 md:space-y-8" onSubmit={handleSubmit}>
               {[
                 { label: 'Full Name', placeholder: 'John Doe', type: 'text', name: 'name' as const },
@@ -136,14 +142,15 @@ export default function Contact() {
               ].map((field, i) => (
                 <motion.div
                   key={field.label}
-                  className="space-y-2"
+                  className="group space-y-2"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.55 + i * 0.1, ease: [0.25, 0.1, 0.25, 1] }}
                 >
-                  <label className="font-label text-xs uppercase tracking-[0.2em] text-on-surface/50">{field.label}</label>
+                  <label htmlFor={`contact-${field.name}`} className="block font-label text-xs uppercase tracking-[0.2em] text-on-surface/70 transition-colors duration-300 group-focus-within:text-primary">{field.label}</label>
                   <input
-                    className="w-full bg-transparent border-b-2 border-outline-variant/20 focus:border-primary transition-colors py-2.5 md:py-3 px-0 font-headline text-base md:text-lg placeholder:text-on-surface/20 outline-none"
+                    id={`contact-${field.name}`}
+                    className="w-full bg-transparent field-line py-2.5 md:py-3 px-0 font-headline text-base md:text-lg placeholder:text-on-surface/40 outline-none"
                     placeholder={field.placeholder}
                     type={field.type}
                     value={formData[field.name]}
@@ -153,14 +160,15 @@ export default function Contact() {
                 </motion.div>
               ))}
               <motion.div
-                className="space-y-2"
+                className="group space-y-2"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.75, ease: [0.25, 0.1, 0.25, 1] }}
               >
-                <label className="font-label text-xs uppercase tracking-[0.2em] text-on-surface/50">Message</label>
+                <label htmlFor="contact-message" className="block font-label text-xs uppercase tracking-[0.2em] text-on-surface/70 transition-colors duration-300 group-focus-within:text-primary">Message</label>
                 <textarea
-                  className="w-full bg-transparent border-b-2 border-outline-variant/20 focus:border-primary transition-colors py-2.5 md:py-3 px-0 font-headline text-base md:text-lg placeholder:text-on-surface/20 resize-none outline-none"
+                  id="contact-message"
+                  className="w-full bg-transparent field-line py-2.5 md:py-3 px-0 font-headline text-base md:text-lg placeholder:text-on-surface/40 resize-none outline-none"
                   placeholder="Briefly describe your production or project..."
                   rows={4}
                   value={formData.message}
@@ -169,25 +177,29 @@ export default function Contact() {
                 />
               </motion.div>
 
-              {submitStatus === 'success' && (
-                <motion.div 
-                  initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                  className="text-[#4ade80] text-sm text-center font-body bg-[#4ade80]/10 py-3 rounded-md border border-[#4ade80]/20"
-                >
-                  Message sent successfully! We will get back to you soon.
-                </motion.div>
-              )}
-              {submitStatus === 'error' && (
-                <motion.div 
-                  initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                  className="text-[#f87171] text-sm text-center font-body bg-[#f87171]/10 py-3 rounded-md border border-[#f87171]/20"
-                >
-                  Failed to send message. Please try again or use direct contact methods.
-                </motion.div>
-              )}
+              <AnimatePresence mode="wait">
+                {submitStatus === 'success' && (
+                  <motion.div
+                    key="success" role="status"
+                    initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                    className="text-[#4ade80] text-sm text-center font-body bg-[#4ade80]/10 py-3 rounded-md border border-[#4ade80]/20"
+                  >
+                    Message sent successfully! We will get back to you soon.
+                  </motion.div>
+                )}
+                {submitStatus === 'error' && (
+                  <motion.div
+                    key="error" role="alert"
+                    initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                    className="text-[#f87171] text-sm text-center font-body bg-[#f87171]/10 py-3 rounded-md border border-[#f87171]/20"
+                  >
+                    Failed to send message. Please try again or use direct contact methods.
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <motion.button
-                className="shimmer-effect w-full py-4 md:py-5 bg-gradient-to-br from-primary to-primary-container text-on-primary-fixed font-headline font-bold uppercase tracking-widest text-sm rounded-sm shadow-[0_10px_30px_rgba(242,202,80,0.2)] disabled:opacity-70 disabled:cursor-not-allowed"
+                className="shimmer-effect w-full py-4 md:py-5 bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold uppercase tracking-widest text-sm rounded-sm shadow-[0_10px_30px_rgba(201,75,28,0.25)] disabled:opacity-70 disabled:cursor-not-allowed"
                 type="submit"
                 disabled={isSubmitting}
                 initial={{ opacity: 0, y: 16 }}

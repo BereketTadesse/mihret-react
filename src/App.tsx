@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { ReactLenis } from 'lenis/react';
 import Layout from './components/Layout';
 import { ThemeProvider } from './components/ThemeProvider';
+import PageTransition from './components/PageTransition';
 import ScrollToTop from './components/ScrollToTop';
 import SiteContentProvider from './content/SiteContentProvider';
 import Home from './pages/Home';
@@ -16,21 +18,24 @@ const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 function PublicSite() {
   return (
-    <ReactLenis root options={{ lerp: 0.1, duration: 1.5 }}>
-      <SiteContentProvider>
-        <ScrollToTop />
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/services" element={<Services />} />
-            <Route path="/portfolio" element={<Portfolio />} />
-            <Route path="/portfolio/:categoryId/:slug" element={<ProjectDetail />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-          </Routes>
-        </Layout>
-      </SiteContentProvider>
-    </ReactLenis>
+    <MotionConfig reducedMotion="user">
+      <ReactLenis root options={{ lerp: 0.1, duration: 1.5 }}>
+        <SiteContentProvider>
+          <ScrollToTop />
+          <PageTransition />
+          <Layout>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/services" element={<Services />} />
+              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/portfolio/:categoryId/:slug" element={<ProjectDetail />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+            </Routes>
+          </Layout>
+        </SiteContentProvider>
+      </ReactLenis>
+    </MotionConfig>
   );
 }
 

@@ -1,18 +1,22 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import StaggerChildren from '../components/animations/StaggerChildren';
 import BlurText from '../components/animations/BlurText';
+import ImageReveal from '../components/animations/ImageReveal';
+import Magnetic from '../components/animations/Magnetic';
 import { itemVariants, itemVariantsReduced } from '../components/animations/index';
 import { useSiteContent } from '../content/siteContent';
 
 export default function Services() {
   const { services } = useSiteContent();
+  const [expandedId, setExpandedId] = useState<number | string | null>(null); // phones only: full description
   const prefersReduced = useReducedMotion();
   const iv = prefersReduced ? itemVariantsReduced : itemVariants;
 
   return (
-    <main className="pt-24 md:pt-32 pb-28 md:pb-40 px-4 md:px-6 max-w-7xl mx-auto font-body min-h-screen">
+    <main className="pt-28 md:pt-40 pb-28 md:pb-40 px-4 md:px-6 max-w-7xl mx-auto font-body min-h-screen">
       {/* Hero */}
       <section className="mb-12 md:mb-24 text-left">
         <BlurText
@@ -22,7 +26,7 @@ export default function Services() {
         />
         <div style={{ overflow: 'hidden' }} className="mb-2">
           <h2 className="font-headline text-4xl md:text-5xl lg:text-7xl font-extrabold tracking-[-0.04em] text-on-surface leading-tight flex flex-col gap-0.5 md:gap-1 items-start">
-            <span className="flex gap-2 md:gap-3">
+            <span className="flex flex-wrap gap-x-2 md:gap-x-3">
               <BlurText text="CRAFTING" delay={180} stepDuration={0.45} animateBy="words" direction="top" className="inline-flex" />
               <span className="text-primary italic inline-flex">
                 <BlurText text="VISIBLE" delay={180} stepDuration={0.45} animateBy="words" direction="top" />
@@ -35,20 +39,30 @@ export default function Services() {
 
       {/* Services Grid */}
       <StaggerChildren staggerDelay={0.07} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">
-        {services.map((svc) => (
+        {services.map((svc, i) => (
           <motion.div key={svc.id} variants={iv}
-            className="group relative aspect-[3/2] sm:aspect-[3/4] md:aspect-[4/5] overflow-hidden rounded-xl bg-surface-container-low shadow-2xl"
+            className="group relative flex flex-col justify-end min-h-[15rem] sm:min-h-[26rem] xl:min-h-0 xl:aspect-[4/5] overflow-hidden rounded-xl bg-surface-container-low shadow-2xl"
             whileHover={{ y: -6, boxShadow: '0 36px 60px rgba(0,0,0,0.28)' }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
-            <div className="absolute inset-0 z-0 scale-110 transition-transform duration-700 group-hover:scale-100 opacity-100">
-              <img className="w-full h-full object-cover" alt={svc.title} src={svc.img} />
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
-            <div className="absolute inset-0 z-20 p-4 md:p-8 flex flex-col justify-end border border-outline-variant/10 backdrop-blur-[1px] group-hover:backdrop-blur-none transition-all">
-              <span className="material-symbols-outlined text-primary mb-2 md:mb-4 text-2xl md:text-4xl">{svc.icon}</span>
+            <ImageReveal delay={(i % 3) * 0.1} className="absolute inset-0 z-0">
+              <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110" alt={svc.title} src={svc.img} />
+            </ImageReveal>
+            <div className="absolute inset-0 bg-gradient-to-t from-black from-25% via-black/75 via-50% to-transparent z-10" />
+            <div className={`absolute inset-0 z-10 bg-black/65 transition-opacity duration-300 sm:hidden ${expandedId === svc.id ? 'opacity-100' : 'opacity-0'}`} />
+            <div className="relative z-20 p-5 xl:p-8 flex flex-col">
+              <span className="material-symbols-outlined origin-left text-primary-fixed mb-2 md:mb-4 text-2xl md:text-4xl transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-110">{svc.icon}</span>
               <h3 className="font-headline text-lg md:text-3xl font-bold text-white mb-1 md:mb-2 leading-tight">{svc.title}</h3>
-              <p className="text-white/80 text-xs md:text-sm leading-relaxed mb-3 md:mb-6 line-clamp-2 md:line-clamp-none">{svc.body}</p>
-              <div className="w-8 md:w-12 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
+              <p className={`text-white/80 text-sm leading-relaxed mb-2 sm:mb-6 sm:line-clamp-none ${expandedId === svc.id ? '' : 'line-clamp-2'}`}>{svc.body}</p>
+              <button
+                type="button"
+                aria-expanded={expandedId === svc.id}
+                onClick={() => setExpandedId((id) => (id === svc.id ? null : svc.id))}
+                className="mb-2 flex min-h-11 items-center gap-1 self-start text-sm font-bold text-primary-fixed sm:hidden"
+              >
+                {expandedId === svc.id ? 'Show less' : 'Read more'}
+                <span className={`material-symbols-outlined text-lg transition-transform duration-300 ${expandedId === svc.id ? 'rotate-180' : ''}`}>expand_more</span>
+              </button>
+              <div className="w-8 md:w-12 h-0.5 bg-primary transition-all duration-700 ease-out group-hover:w-full" />
             </div>
           </motion.div>
         ))}
@@ -64,16 +78,18 @@ export default function Services() {
             </span>
             <BlurText text="to life?" delay={120} stepDuration={0.45} animateBy="words" direction="top" />
           </h2>
-          <motion.div
-            whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}>
-            <Link
-              to="/contact"
-              className="inline-block shimmer-effect px-8 md:px-12 py-4 md:py-5 bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-extrabold uppercase tracking-widest text-sm md:text-lg shadow-[0_20px_50px_rgba(212,175,55,0.2)]"
-            >
-              Start a Project
-            </Link>
-          </motion.div>
+          <Magnetic>
+            <motion.div
+              whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 20 }}>
+              <Link
+                to="/contact"
+                className="inline-block shimmer-effect px-8 md:px-12 py-4 md:py-5 bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-extrabold uppercase tracking-widest text-sm md:text-lg shadow-[0_20px_50px_rgba(201,75,28,0.25)]"
+              >
+                Start a Project
+              </Link>
+            </motion.div>
+          </Magnetic>
         </section>
       </RevealOnScroll>
     </main>

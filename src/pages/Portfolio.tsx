@@ -5,6 +5,8 @@ import type { Category, Project } from '../data/projects';
 import { useSiteContent } from '../content/siteContent';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import BlurText from '../components/animations/BlurText';
+import Magnetic from '../components/animations/Magnetic';
+import MediaFrame from '../components/MediaFrame';
 
 /* ── Sub-components ─────────────────────────────────────────────────── */
 function FeaturedCard({
@@ -31,17 +33,18 @@ function FeaturedCard({
         whileHover={{ scale: 1.01 }}
         transition={{ type: 'spring', stiffness: 200, damping: 26 }}
       >
-        <img
+        <MediaFrame
+          eager
           src={project.images[0]}
           alt={project.title}
-          className="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-105"
+          imgClassName="transition-transform duration-1000 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent md:from-black md:via-black/50" />
 
         {/* Thumbnail strip */}
         {project.images[1] && (
           <motion.div
-            className="absolute top-6 right-6 w-28 md:w-40 aspect-video rounded-xl overflow-hidden border-2 border-white/20 shadow-2xl"
+            className="absolute top-4 right-4 w-20 md:top-6 md:right-6 md:w-28 xl:w-40 aspect-video rounded-xl overflow-hidden border-2 border-white/20 shadow-2xl"
             animate={{ opacity: hovered ? 1 : 0.55, scale: hovered ? 1.04 : 1 }}
             transition={{ duration: 0.4 }}
           >
@@ -51,7 +54,7 @@ function FeaturedCard({
 
         {/* Hover pill */}
         <motion.div
-          className="absolute top-6 left-6 flex items-center gap-2 bg-primary text-on-primary text-[10px] font-label font-bold uppercase tracking-widest px-4 py-2 rounded-full shadow-xl"
+          className="absolute top-6 left-6 flex items-center gap-2 bg-primary text-on-primary text-[11px] font-label font-bold uppercase tracking-widest px-4 py-2 rounded-full shadow-xl"
           animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 8 }}
           transition={{ duration: 0.3 }}
         >
@@ -61,7 +64,7 @@ function FeaturedCard({
 
         {/* Mobile: minimal title inside image */}
         <div className="absolute bottom-0 left-0 right-0 p-4 md:hidden">
-          <span className="font-label text-primary text-[9px] tracking-[0.28em] uppercase bg-primary/15 border border-primary/30 px-3 py-1 rounded-full">
+          <span className="font-label text-primary-fixed text-[11px] tracking-[0.28em] uppercase bg-black/50 border border-primary/30 px-3 py-1 rounded-full">
             {project.type}
           </span>
           <h3 className="font-headline text-xl font-black uppercase tracking-tighter leading-tight text-white mt-2">
@@ -70,21 +73,21 @@ function FeaturedCard({
         </div>
 
         {/* Desktop: full overlay content */}
-        <div className="absolute inset-0 hidden md:flex flex-col justify-end p-8 md:p-12">
+        <div className="absolute inset-0 hidden md:flex flex-col justify-end p-8 xl:p-12">
           <div className="flex items-center gap-3 mb-4">
-            <span className="font-label text-primary text-[10px] tracking-[0.3em] uppercase bg-primary/15 border border-primary/30 px-4 py-1.5 rounded-full">
+            <span className="font-label text-primary-fixed text-[11px] tracking-[0.3em] uppercase bg-black/50 border border-primary/30 px-4 py-1.5 rounded-full">
               {project.type}
             </span>
             <div className="h-px flex-1 bg-white/15" />
-            <span className="text-white/50 text-[10px] font-label tracking-widest uppercase">Featured</span>
+            <span className="text-white/50 text-[11px] font-label tracking-widest uppercase">Featured</span>
           </div>
-          <h3 className="font-headline text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none mb-4 text-white">
+          <h3 className="font-headline text-3xl xl:text-5xl font-black uppercase tracking-tighter leading-none mb-3 text-white">
             {project.title}
           </h3>
-          <p className="text-white/70 text-sm md:text-base leading-relaxed max-w-2xl mb-6 font-body">
+          <p className="text-white/70 text-sm md:text-base leading-relaxed max-w-2xl mb-4 font-body line-clamp-2">
             {project.description}
           </p>
-          <div className="flex flex-wrap gap-6 text-xs font-label uppercase tracking-widest text-white/50 border-t border-white/10 pt-5">
+          <div className="flex flex-wrap gap-6 text-xs font-label uppercase tracking-widest text-white/70 border-t border-white/10 pt-4">
             <span>
               <strong className="text-white/80">Client</strong> — {project.client}
             </span>
@@ -100,7 +103,7 @@ function FeaturedCard({
         <p className="text-on-surface-variant text-xs leading-relaxed mb-3 font-body line-clamp-2">
           {project.description}
         </p>
-        <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[10px] font-label uppercase tracking-widest text-on-surface-variant border-t border-outline-variant/20 pt-3">
+        <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[11px] font-label uppercase tracking-widest text-on-surface-variant border-t border-outline-variant/20 pt-3">
           <span>
             <strong className="text-on-surface">Client</strong> — {project.client}
           </span>
@@ -108,7 +111,7 @@ function FeaturedCard({
             <strong className="text-on-surface">Crew</strong> — {project.crew}
           </span>
         </div>
-        <div className="mt-3 flex items-center gap-1.5 text-primary text-[10px] font-bold uppercase tracking-widest">
+        <div className="mt-3 flex items-center gap-1.5 text-primary text-[11px] font-bold uppercase tracking-widest">
           <span className="material-symbols-outlined text-sm">arrow_forward</span>
           View Project
         </div>
@@ -135,16 +138,16 @@ function ProjectCard({
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.55, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.55, delay: (index % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -5 }}
       onClick={() => navigate(`/portfolio/${categoryId}/${project.slug}`)}
     >
       {/* Image */}
       <div className="aspect-video overflow-hidden relative bg-black">
-        <img loading="lazy" decoding="async"
+        <MediaFrame
           src={project.images[0]}
           alt={project.title}
-          className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
+          imgClassName="transition-transform duration-700 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
@@ -155,12 +158,12 @@ function ProjectCard({
           </div>
         )}
 
-        <span className="absolute top-4 left-4 font-label text-[9px] tracking-[0.28em] uppercase text-primary bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-primary/25">
+        <span className="absolute top-4 left-4 font-label text-[11px] tracking-[0.28em] uppercase text-primary-fixed bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-primary/25">
           {project.type}
         </span>
 
         {/* Hover arrow */}
-        <div className="absolute top-4 right-4 w-8 h-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100">
+        <div className="absolute top-4 right-4 w-8 h-8 bg-primary rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 touch:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100 touch:scale-100">
           <span className="material-symbols-outlined text-on-primary text-sm">arrow_forward</span>
         </div>
       </div>
@@ -273,13 +276,19 @@ export default function Portfolio() {
 
         {/* ── Mobile category chip strip (hidden on lg+) ─────────────── */}
         <div className="lg:hidden px-4 pb-4 pt-2">
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+          <div className="relative flex gap-2 overflow-x-auto no-scrollbar pb-2">
             {categories.map((cat) => {
               const isActive = activeCat.id === cat.id;
               return (
                 <button
                   key={cat.id}
-                  onClick={() => handleSelect(cat.id)}
+                  onClick={(e) => {
+                    handleSelect(cat.id);
+                    // Bring the chosen chip to the middle of the strip.
+                    const chip = e.currentTarget;
+                    const strip = chip.parentElement!;
+                    strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.clientWidth) / 2, behavior: 'smooth' });
+                  }}
                   className={`flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wide border transition-all duration-300 active:scale-95 ${
                     isActive
                       ? 'bg-primary text-on-primary border-primary shadow-[0_4px_20px_rgba(201,75,28,0.35)]'
@@ -289,7 +298,7 @@ export default function Portfolio() {
                   <span className={`material-symbols-outlined text-[15px] ${isActive ? 'text-on-primary' : 'text-primary'}`}>{cat.icon}</span>
                   {cat.label}
                   {cat.projects.length > 0 && (
-                    <span className={`text-[9px] font-black rounded-full px-1.5 py-0.5 ${
+                    <span className={`text-[11px] font-black rounded-full px-1.5 py-0.5 ${
                       isActive ? 'bg-white/25 text-white' : 'bg-primary/10 text-primary'
                     }`}>{cat.projects.length}</span>
                   )}
@@ -304,7 +313,7 @@ export default function Portfolio() {
           {/* ── Sticky Sidebar — hidden on mobile, lg+ only ─────────────── */}
           <aside className="hidden lg:block lg:w-[280px] xl:w-[310px] shrink-0">
             <div className="lg:sticky lg:top-28 flex flex-col gap-2">
-              <p className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/60 px-1 mb-3">
+              <p className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/60 px-1 mb-3">
                 Service Categories
               </p>
               {categories.map((cat) => {
@@ -313,28 +322,35 @@ export default function Portfolio() {
                   <motion.button
                     key={cat.id}
                     onClick={() => handleSelect(cat.id)}
-                    className={`group relative w-full flex items-center gap-4 px-5 py-4 rounded-xl text-left transition-all duration-300 overflow-hidden border ${
+                    className={`group relative w-full flex items-center gap-4 px-5 py-4 rounded-xl text-left transition-colors duration-300 border overflow-hidden ${
                       isActive
-                        ? 'bg-primary text-on-primary border-primary shadow-[0_8px_30px_rgba(201,75,28,0.3)]'
+                        ? 'text-on-primary border-primary'
                         : 'border-outline-variant/20 hover:border-primary/30 hover:bg-surface-container-high text-on-surface'
                     }`}
                     whileHover={isActive ? {} : { x: 4 }}
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="portfolio-category"
+                        className="absolute inset-0 bg-primary"
+                        transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+                      />
+                    )}
                     <span
-                      className={`material-symbols-outlined text-xl shrink-0 ${
+                      className={`relative material-symbols-outlined text-xl shrink-0 ${
                         isActive ? 'text-on-primary' : 'text-primary'
                       }`}
                     >
                       {cat.icon}
                     </span>
-                    <span className="font-label text-[12px] font-bold uppercase tracking-wide leading-snug flex-1">
+                    <span className="relative font-label text-[12px] font-bold uppercase tracking-wide leading-snug flex-1">
                       {cat.label}
                     </span>
                     {cat.projects.length > 0 && (
                       <span
-                        className={`text-[10px] font-black rounded-full px-2 py-0.5 shrink-0 ${
+                        className={`relative text-[11px] font-black rounded-full px-2 py-0.5 shrink-0 ${
                           isActive ? 'bg-white/20 text-on-primary' : 'bg-primary/10 text-primary'
                         }`}
                       >
@@ -353,7 +369,7 @@ export default function Portfolio() {
                 </p>
                 <Link
                   to="/contact"
-                  className="flex items-center gap-2 text-[10px] font-label font-bold uppercase tracking-[0.18em] text-primary hover:underline"
+                  className="flex items-center gap-2 text-[11px] font-label font-bold uppercase tracking-[0.18em] py-2 text-primary hover:underline"
                 >
                   Get in touch
                   <span className="material-symbols-outlined text-sm">arrow_forward</span>
@@ -387,7 +403,7 @@ export default function Portfolio() {
                   </div>
                   <div className="flex-1 h-px bg-gradient-to-r from-outline-variant/30 to-transparent hidden md:block" />
                   {activeCat.projects.length > 0 && (
-                    <span className="hidden md:flex font-label text-[10px] uppercase tracking-widest text-primary border border-primary/25 bg-primary/5 px-4 py-2 rounded-full">
+                    <span className="hidden md:flex font-label text-[11px] uppercase tracking-widest text-primary border border-primary/25 bg-primary/5 px-4 py-2 rounded-full">
                       {activeCat.projects.length} projects
                     </span>
                   )}
@@ -408,7 +424,7 @@ export default function Portfolio() {
                     {featured && rest.length > 0 && (
                       <div className="flex items-center gap-4">
                         <div className="h-px flex-1 bg-outline-variant/20" />
-                        <span className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/50">
+                        <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/50">
                           More from this category
                         </span>
                         <div className="h-px flex-1 bg-outline-variant/20" />
@@ -466,19 +482,21 @@ export default function Portfolio() {
                 direction="bottom"
                 className="text-on-surface-variant max-w-xl mx-auto mb-10 px-4 leading-relaxed font-body"
               />
-              <motion.div
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-              >
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-3 shimmer-btn bg-gradient-to-br from-primary to-primary-container text-on-primary px-12 py-5 font-label font-bold tracking-[0.2em] uppercase shadow-[0_20px_60px_rgba(201,75,28,0.25)]"
+              <Magnetic>
+                <motion.div
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                 >
-                  Let&apos;s Talk
-                  <span className="material-symbols-outlined text-lg">arrow_forward</span>
-                </Link>
-              </motion.div>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-3 shimmer-btn bg-gradient-to-br from-primary to-primary-container text-on-primary px-12 py-5 font-label font-bold tracking-[0.2em] uppercase shadow-[0_20px_60px_rgba(201,75,28,0.25)]"
+                  >
+                    Let&apos;s Talk
+                    <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                  </Link>
+                </motion.div>
+              </Magnetic>
             </div>
           </section>
         </RevealOnScroll>

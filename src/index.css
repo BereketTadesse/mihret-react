@@ -102,7 +102,7 @@
   }
 
   html {
-    @apply bg-background;
+    @apply relative bg-background; /* positioned so scroll-linked animations measure correctly */
   }
 
   body {
@@ -174,6 +174,67 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Hero title: sized by width and height, so it also fits landscape phones and short laptops */
+.hero-title {
+  font-size: clamp(1.7rem, min(8.6vw, 11.5vh), 9rem);
+}
+
+/* Scale the public site up on very large screens (the admin panel keeps its size) */
+@media (min-width: 1920px) {
+  html:has([data-public-site]) { font-size: 18px; }
+}
+@media (min-width: 2400px) {
+  html:has([data-public-site]) { font-size: 22px; }
+}
+
+/* Form field whose underline draws across on focus */
+.field-line {
+  border-bottom: 2px solid rgb(var(--color-outline-variant) / 0.4);
+  background: linear-gradient(rgb(var(--color-primary)), rgb(var(--color-primary))) no-repeat 0 100% / 0 2px;
+  background-origin: border-box;
+  background-clip: border-box;
+  transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.field-line:focus {
+  background-size: 100% 2px;
+}
+
+/* Outlined display type (marquee strip) */
+.text-outlined {
+  /* Filled with the strip's own background and stroked behind the fill, so the
+     font's overlapping letter shapes stay hidden. */
+  color: rgb(var(--color-surface-container-lowest));
+  -webkit-text-stroke: 3px rgb(var(--color-on-surface) / 0.5);
+  paint-order: stroke fill;
+  letter-spacing: 0.02em;
+}
+
+/* Slow push-in on the hero photo */
+@keyframes slow-zoom {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.14); }
+}
+
+.animate-slow-zoom {
+  animation: slow-zoom 18s ease-in-out infinite alternate;
+}
+
+/* Rings spreading from the showreel play button */
+@keyframes ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.animate-ring {
+  animation: ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid rgb(var(--color-primary));
+  outline-offset: 3px;
 }
 
 /* ── Reduced Motion Accessibility ─────────────────────────────────── */

@@ -5,7 +5,9 @@ import { useLenis } from 'lenis/react';
 import { findProject } from '../data/projects';
 import { useSiteContent } from '../content/siteContent';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
+import Lightbox from '../components/Lightbox';
 import BlurText from '../components/animations/BlurText';
+import MediaFrame from '../components/MediaFrame';
 
 export default function ProjectDetail() {
   const { categoryId, slug } = useParams<{ categoryId: string; slug: string }>();
@@ -13,6 +15,7 @@ export default function ProjectDetail() {
   const { categories } = useSiteContent();
   const lenis = useLenis();
   const [activeImage, setActiveImage] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Scroll to top every time the project slug changes
   useEffect(() => {
@@ -47,14 +50,26 @@ export default function ProjectDetail() {
     <main className="min-h-screen font-body pb-32">
 
       {/* ── Hero image ─────────────────────────────────────────────── */}
-      <div className="relative w-full bg-black" style={{ minHeight: '60vh' }}>
+      <div className="relative w-full bg-black pt-[72px] md:pt-24 short:pt-14 min-h-[60vh]">
+        {/* Soft copy of the still fills the space beside it */}
+        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+          <motion.img
+            key={activeImage}
+            src={project.images[activeImage]}
+            alt=""
+            className="h-full w-full scale-125 object-cover blur-3xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.5 }}
+            transition={{ duration: 1 }}
+          />
+        </div>
         <motion.img
           key={activeImage}
           src={project.images[activeImage]}
           alt={project.title}
-          className="w-full object-contain"
+          className="relative w-full object-contain"
           style={{ maxHeight: '80vh', minHeight: '55vh', display: 'block', margin: '0 auto' }}
-          initial={{ opacity: 0, scale: 1.02 }}
+          initial={{ opacity: 0, scale: 1.06 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         />
@@ -65,7 +80,7 @@ export default function ProjectDetail() {
         {/* Back button */}
         <motion.button
           onClick={() => navigate(`/portfolio`)}
-          className="absolute top-6 left-6 md:top-10 md:left-10 flex items-center gap-2 text-[11px] font-label uppercase tracking-[0.2em] text-white bg-black/30 backdrop-blur-md border border-white/15 px-5 py-3 rounded-full hover:bg-primary hover:border-primary transition-all duration-300"
+          className="absolute z-10 top-24 left-5 md:top-32 md:left-10 short:top-20 flex items-center gap-2 text-[11px] font-label uppercase tracking-[0.2em] text-white bg-black/60 backdrop-blur-md border border-white/25 px-5 py-3 rounded-full hover:bg-primary hover:border-primary transition-all duration-300"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
@@ -76,12 +91,12 @@ export default function ProjectDetail() {
 
         {/* Category badge */}
         <motion.div
-          className="absolute top-6 right-6 md:top-10 md:right-10"
+          className="absolute z-10 hidden sm:block top-24 right-5 md:top-32 md:right-10 short:top-20"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.35 }}
         >
-          <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r ${category.accent} text-white text-[10px] font-label font-bold uppercase tracking-widest shadow-xl`}>
+          <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r ${category.accent} text-white text-[11px] font-label font-bold uppercase tracking-widest shadow-xl`}>
             <span className="material-symbols-outlined text-sm">{category.icon}</span>
             {category.label}
           </span>
@@ -91,7 +106,7 @@ export default function ProjectDetail() {
         <div className="absolute bottom-0 left-0 right-0 px-6 md:px-20 pb-12 md:pb-16">
           <motion.span
             key={project.slug + '-type'}
-            className="font-label text-primary text-[10px] tracking-[0.3em] uppercase mb-4 block"
+            className="font-label text-primary text-[11px] tracking-[0.3em] uppercase mb-4 block"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
@@ -114,7 +129,7 @@ export default function ProjectDetail() {
 
       {/* ── Thumbnail strip ─────────────────────────────────────────── */}
       {project.images.length > 1 && (
-        <div className="px-6 md:px-20 mt-6 flex gap-3">
+        <div className="px-6 md:px-20 mt-6 flex flex-wrap gap-3">
           {project.images.map((img, i) => (
             <motion.button
               key={i}
@@ -144,7 +159,7 @@ export default function ProjectDetail() {
         <div className="lg:col-span-2 flex flex-col gap-10">
           <RevealOnScroll key={project.slug + '-desc'}>
             <div className="flex flex-col gap-4">
-              <span className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/60">About this project</span>
+              <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/60">About this project</span>
               <h2 className="font-headline text-2xl md:text-3xl font-bold uppercase tracking-tight">
                 {project.title}
               </h2>
@@ -158,14 +173,17 @@ export default function ProjectDetail() {
           {project.images.length > 1 && (
             <RevealOnScroll key={project.slug + '-gallery'} delay={0.1}>
               <div className="flex flex-col gap-4">
-                <span className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/60">Production Stills</span>
+                <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/60">Production Stills</span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {project.images.map((img, i) => (
-                    <motion.div
+                    <motion.button
+                      type="button"
                       key={i}
-                      className="relative overflow-hidden rounded-2xl cursor-pointer group border border-outline-variant/10 bg-black"
+                      aria-label={`Open still ${i + 1} fullscreen`}
+                      className="relative block w-full overflow-hidden rounded-2xl cursor-pointer group border border-outline-variant/10 bg-black"
                       whileHover={{ scale: 1.02 }}
-                      onClick={() => setActiveImage(i)}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => setLightboxIndex(i)}
                       transition={{ type: 'spring', stiffness: 250, damping: 26 }}
                     >
                       <img loading="lazy" decoding="async"
@@ -175,11 +193,11 @@ export default function ProjectDetail() {
                         style={{ maxHeight: '320px', minHeight: '180px', display: 'block', margin: '0 auto' }}
                       />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <span className="material-symbols-outlined flex h-12 w-12 items-center justify-center rounded-[50%] bg-black/60 text-white text-3xl opacity-0 group-hover:opacity-100 touch:opacity-80 transition-opacity duration-300">
                           fullscreen
                         </span>
                       </div>
-                    </motion.div>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -193,7 +211,7 @@ export default function ProjectDetail() {
             <div className="sticky top-28 flex flex-col gap-1">
               {/* Meta card */}
               <div className="rounded-2xl border border-outline-variant/20 bg-surface-container-lowest p-8 flex flex-col gap-6">
-                <span className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/60">Project Info</span>
+                <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/60">Project Info</span>
 
                 {[
                   { label: 'Project Type', value: project.type, icon: 'category' },
@@ -207,7 +225,7 @@ export default function ProjectDetail() {
                       <span className="material-symbols-outlined text-primary text-[18px]">{item.icon}</span>
                     </div>
                     <div>
-                      <p className="font-label text-[9px] uppercase tracking-[0.22em] text-on-surface-variant/50 mb-1">{item.label}</p>
+                      <p className="font-label text-[11px] uppercase tracking-[0.22em] text-on-surface-variant/50 mb-1">{item.label}</p>
                       <p className="font-body text-sm text-on-surface leading-snug">{item.value}</p>
                     </div>
                   </div>
@@ -217,7 +235,7 @@ export default function ProjectDetail() {
               {/* Category card */}
               <div className={`mt-4 rounded-2xl bg-gradient-to-br ${category.accent} p-6 flex flex-col gap-3 text-white`}>
                 <span className="material-symbols-outlined text-2xl text-white/80">{category.icon}</span>
-                <p className="font-label text-[9px] uppercase tracking-[0.25em] text-white/60">{category.label}</p>
+                <p className="font-label text-[11px] uppercase tracking-[0.25em] text-white/60">{category.label}</p>
                 <p className="font-body text-sm leading-relaxed text-white/80">{category.serviceDescription}</p>
               </div>
 
@@ -242,13 +260,13 @@ export default function ProjectDetail() {
           <section className="max-w-7xl mx-auto px-6 md:px-20 mt-24">
             <div className="flex items-center gap-6 mb-10">
               <div>
-                <span className="font-label text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/50 block mb-1">Same Category</span>
+                <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/50 block mb-1">Same Category</span>
                 <h3 className="font-headline text-2xl font-bold uppercase tracking-tight">More in {category.label}</h3>
               </div>
               <div className="flex-1 h-px bg-outline-variant/20 hidden md:block" />
               <Link
                 to="/portfolio"
-                className="hidden md:flex items-center gap-2 text-[10px] font-label uppercase tracking-widest text-primary hover:underline shrink-0"
+                className="hidden md:flex items-center gap-2 py-3 text-[11px] font-label uppercase tracking-widest text-primary hover:underline shrink-0"
               >
                 View all <span className="material-symbols-outlined text-sm">arrow_forward</span>
               </Link>
@@ -268,13 +286,13 @@ export default function ProjectDetail() {
                     className="group block rounded-2xl overflow-hidden border border-outline-variant/15 bg-surface-container-lowest hover:border-primary/30 transition-all duration-300"
                   >
                     <div className="aspect-video overflow-hidden relative bg-black">
-                      <img loading="lazy" decoding="async"
+                      <MediaFrame
                         src={sib.images[0]}
                         alt={sib.title}
-                        className="w-full h-full object-contain transition-opacity duration-500 group-hover:opacity-90"
+                        imgClassName="transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                      <span className="absolute top-3 left-3 font-label text-[9px] tracking-[0.25em] uppercase text-white bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full">
+                      <span className="absolute top-3 left-3 font-label text-[11px] tracking-[0.25em] uppercase text-white bg-black/50 backdrop-blur-sm px-3 py-1 rounded-full">
                         {sib.type}
                       </span>
                     </div>
@@ -292,6 +310,14 @@ export default function ProjectDetail() {
         </RevealOnScroll>
       )}
 
+      {lightboxIndex !== null && (
+        <Lightbox
+          images={project.images}
+          title={project.title}
+          startIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </main>
   );
 }

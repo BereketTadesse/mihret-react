@@ -5,8 +5,17 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   darkMode: "class",
+  // Hover styles only where there is a real hover, so they don't stick after a tap.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      screens: {
+        // Phones held sideways
+        short: { raw: "(max-height: 500px) and (orientation: landscape)" },
+        tall: { raw: "(min-height: 840px)" },
+        // Touch screens: show what a mouse user would get on hover
+        touch: { raw: "(hover: none)" },
+      },
       colors: {
         "tertiary-fixed-dim": "rgb(var(--color-tertiary-fixed-dim) / <alpha-value>)",
         "surface-tint": "rgb(var(--color-surface-tint) / <alpha-value>)",

@@ -1,9 +1,11 @@
+import { motion } from 'framer-motion';
 import { useSiteContent } from '../content/siteContent';
+import StaggerChildren, { itemVariants } from './animations/StaggerChildren';
 
 export default function Footer() {
   const { site } = useSiteContent();
   return (
-    <footer className="relative bg-surface-container-lowest pt-16 md:pt-32 pb-12 overflow-hidden border-t border-outline-variant/10 transition-colors duration-300">
+    <footer className="relative bg-surface-container-lowest pt-16 md:pt-32 pb-32 md:pb-12 overflow-hidden border-t border-outline-variant/10 transition-colors duration-300">
       {/* Background Glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(201,75,28,0.1),transparent_50%)]" />
       
@@ -17,7 +19,7 @@ export default function Footer() {
           </div>
           
           {/* Social Icons Strip */}
-          <div className="flex flex-wrap justify-center gap-3 md:gap-4 lg:gap-6">
+          <StaggerChildren className="flex flex-wrap justify-center gap-3 md:gap-4 lg:gap-6">
             {[
               { 
                 name: 'YouTube', 
@@ -45,12 +47,14 @@ export default function Footer() {
                 path: "M23.91 3.012l-3.597 16.962c-.27 1.22-.99 1.522-2.01.95l-5.48-4.04-2.64 2.54c-.292.292-.538.538-1.1.538l.39-5.55 10.1-9.12c.44-.39-.1-.61-.69-.21l-12.48 7.85-5.38-1.68c-1.17-.37-1.19-1.17.24-1.73l21.01-8.1c.97-.363 1.815.215 1.54 1.53z"
               }
             ].filter((s) => s.link).map((s) => (
-              <a 
-                key={s.name} 
+              <motion.a
+                key={s.name}
+                variants={itemVariants}
+                aria-label={s.name}
                 href={s.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative w-14 h-14 md:w-16 md:h-16 rounded-full border border-outline-variant/20 flex items-center justify-center bg-surface-container-low hover:bg-primary/10 hover:border-primary/50 transition-all duration-500"
+                className="group relative w-14 h-14 md:w-16 md:h-16 rounded-full border border-outline-variant/20 flex items-center justify-center bg-surface-container-low hover:bg-primary/10 hover:border-primary/50 transition-colors duration-500"
               >
                 <div className="absolute inset-0 bg-primary/20 rounded-full scale-0 group-hover:scale-100 transition-transform duration-500 ease-out" />
                 <svg 
@@ -64,19 +68,19 @@ export default function Footer() {
                 <span className="absolute -top-10 opacity-0 group-hover:opacity-100 -translate-y-2 group-hover:translate-y-0 text-[10px] font-bold tracking-[0.2em] uppercase text-primary transition-all duration-300">
                   {s.name}
                 </span>
-              </a>
+              </motion.a>
             ))}
-          </div>
+          </StaggerChildren>
         </div>
 
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-outline-variant/10 gap-6">
-          <p className="text-on-surface/30 font-label tracking-[0.2em] text-[10px] uppercase font-bold text-center md:text-left">
+          <p className="text-on-surface/60 font-label tracking-[0.2em] text-[11px] uppercase font-bold text-center md:text-left">
             © 2026 MIHRET MULTIMEDIA. ALL RIGHTS RESERVED.
           </p>
-          <div className="flex gap-8 text-[10px] uppercase font-bold tracking-[0.2em] text-on-surface/30">
-            <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
+          <div className="flex gap-8 text-[11px] uppercase font-bold tracking-[0.2em] text-on-surface/60">
+            <a href="#" className="py-3 hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="#" className="py-3 hover:text-primary transition-colors">Terms of Service</a>
           </div>
         </div>
       </div>
