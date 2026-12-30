@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLenis } from 'lenis/react';
 import { findProject } from '../data/projects';
 import { useSiteContent } from '../content/siteContent';
@@ -8,14 +8,30 @@ import RevealOnScroll from '../components/animations/RevealOnScroll';
 import Lightbox from '../components/Lightbox';
 import BlurText from '../components/animations/BlurText';
 import MediaFrame from '../components/MediaFrame';
+import SlideFrame from '../components/SlideFrame';
+import { useSlideshow } from '../hooks/useSlideshow';
 
+const NO_IMAGES: string[] = [];
+
+/** Remounts per project, so the slideshow always starts at the first photo. */
 export default function ProjectDetail() {
+  const { categoryId, slug } = useParams<{ categoryId: string; slug: string }>();
+  return <ProjectDetailContent key={`${categoryId}/${slug}`} />;
+}
+
+function ProjectDetailContent() {
   const { categoryId, slug } = useParams<{ categoryId: string; slug: string }>();
   const navigate = useNavigate();
   const { categories } = useSiteContent();
   const lenis = useLenis();
-  const [activeImage, setActiveImage] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const result = findProject(categoryId ?? '', slug ?? '', categories);
+  const slidesRef = useRef<HTMLDivElement>(null);
+  const slides = useSlideshow(slidesRef, result?.project.images ?? NO_IMAGES, {
+    interval: 5000,
+    hold: lightboxIndex !== null,
+  });
+  const activeImage = slides.index;
 
   // Scroll to top every time the project slug changes
   useEffect(() => {
@@ -24,10 +40,7 @@ export default function ProjectDetail() {
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    setActiveImage(0); // also reset to first image
   }, [slug, lenis]);
-
-  const result = findProject(categoryId ?? '', slug ?? '', categories);
 
   if (!result) {
     return (
@@ -50,29 +63,20 @@ export default function ProjectDetail() {
     <main className="min-h-screen font-body pb-32">
 
       {/* ── Hero image ─────────────────────────────────────────────── */}
-      <div className="relative w-full bg-black pt-[72px] md:pt-24 short:pt-14 min-h-[60vh]">
-        {/* Soft copy of the still fills the space beside it */}
-        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-          <motion.img
-            key={activeImage}
-            src={project.images[activeImage]}
-            alt=""
-            className="h-full w-full scale-125 object-cover blur-3xl"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.5 }}
-            transition={{ duration: 1 }}
+      <motion.div
+        ref={slidesRef}
+        className="relative w-full overflow-hidden bg-black pt-[72px] md:pt-24 short:pt-14 touch-pan-y"
+        onPanEnd={slides.onPanEnd}
+      >
+        <div className="relative h-[60vh] md:h-[80vh]">
+          <SlideFrame
+            eager
+            images={project.images}
+            index={activeImage}
+            direction={slides.direction}
+            alt={`${project.title}, still ${activeImage + 1}`}
           />
         </div>
-        <motion.img
-          key={activeImage}
-          src={project.images[activeImage]}
-          alt={project.title}
-          className="relative w-full object-contain"
-          style={{ maxHeight: '80vh', minHeight: '55vh', display: 'block', margin: '0 auto' }}
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        />
         {/* Gradient overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-transparent to-transparent" />
@@ -125,32 +129,7 @@ export default function ProjectDetail() {
             />
           </div>
         </div>
-      </div>
-
-      {/* ── Thumbnail strip ─────────────────────────────────────────── */}
-      {project.images.length > 1 && (
-        <div className="px-6 md:px-20 mt-6 flex flex-wrap gap-3">
-          {project.images.map((img, i) => (
-            <motion.button
-              key={i}
-              onClick={() => setActiveImage(i)}
-              className={`relative overflow-hidden rounded-xl border-2 transition-all duration-300 ${
-                activeImage === i
-                  ? 'border-primary shadow-[0_0_20px_rgba(201,75,28,0.4)]'
-                  : 'border-outline-variant/20 opacity-50 hover:opacity-80'
-              }`}
-              style={{ width: '120px', aspectRatio: '16/9' }}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-            >
-              <img src={img} alt={`Still ${i + 1}`} className="w-full h-full object-contain bg-black" />
-              {activeImage === i && (
-                <div className="absolute inset-0 border-2 border-primary/40 rounded-xl pointer-events-none" />
-              )}
-            </motion.button>
-          ))}
-        </div>
-      )}
+      </motion.div>
 
       {/* ── Content ─────────────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-6 md:px-20 mt-16 grid grid-cols-1 lg:grid-cols-3 gap-14">
@@ -174,29 +153,31 @@ export default function ProjectDetail() {
             <RevealOnScroll key={project.slug + '-gallery'} delay={0.1}>
               <div className="flex flex-col gap-4">
                 <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/60">Production Stills</span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="columns-2 gap-3 md:gap-4">
                   {project.images.map((img, i) => (
                     <motion.button
                       type="button"
                       key={i}
                       aria-label={`Open still ${i + 1} fullscreen`}
-                      className="relative block w-full overflow-hidden rounded-2xl cursor-pointer group border border-outline-variant/10 bg-black"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="group relative mb-3 block min-h-24 w-full break-inside-avoid overflow-hidden rounded-2xl bg-black shadow-lg transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(201,75,28,0.25)] md:mb-4"
+                      initial={{ opacity: 0, y: 28 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
                       onClick={() => setLightboxIndex(i)}
-                      transition={{ type: 'spring', stiffness: 250, damping: 26 }}
                     >
-                      <img loading="lazy" decoding="async"
+                      <img
+                        loading="lazy"
+                        decoding="async"
                         src={img}
-                        alt={`Still ${i + 1}`}
-                        className="w-full object-contain transition-opacity duration-500 group-hover:opacity-90"
-                        style={{ maxHeight: '320px', minHeight: '180px', display: 'block', margin: '0 auto' }}
+                        alt={`${project.title}, still ${i + 1}`}
+                        className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
-                        <span className="material-symbols-outlined flex h-12 w-12 items-center justify-center rounded-[50%] bg-black/60 text-white text-3xl opacity-0 group-hover:opacity-100 touch:opacity-80 transition-opacity duration-300">
-                          fullscreen
-                        </span>
-                      </div>
+                      <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                      <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-[50%] bg-primary text-on-primary opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                        <span className="material-symbols-outlined text-xl">fullscreen</span>
+                      </span>
+                      <span className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-out group-hover:scale-x-100" />
                     </motion.button>
                   ))}
                 </div>

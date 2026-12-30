@@ -45,6 +45,19 @@ export default function Lightbox({ images, title, startIndex, onClose }: Lightbo
     else if (offset.x > 50 || velocity.x > 500) go(-1);
   };
 
+  // Next to the photo on wide screens, over its edges on phones where there is no room beside it.
+  const arrow = (step: 1 | -1) =>
+    many && (
+      <button
+        type="button"
+        aria-label={step < 0 ? 'Previous photo' : 'Next photo'}
+        onClick={() => go(step)}
+        className={`${BUTTON} absolute top-1/2 z-10 shrink-0 -translate-y-1/2 md:static md:translate-y-0 ${step < 0 ? 'left-3' : 'right-3'}`}
+      >
+        <span className="material-symbols-outlined">{step < 0 ? 'chevron_left' : 'chevron_right'}</span>
+      </button>
+    );
+
   return (
     <dialog
       ref={dialogRef}
@@ -60,37 +73,31 @@ export default function Lightbox({ images, title, startIndex, onClose }: Lightbo
       }}
     >
       <motion.div
-        className="flex h-full w-full touch-none select-none items-center justify-center p-4 md:p-16"
+        className="flex h-full w-full touch-none select-none items-center justify-center p-4 md:gap-6 md:p-16"
         onPanEnd={onPanEnd}
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
+        {arrow(-1)}
         <motion.img
           key={index}
           src={images[index]}
           alt={`${title}, still ${index + 1}`}
           draggable={false}
-          className="max-h-full max-w-full object-contain"
+          className="max-h-full min-w-0 max-w-full object-contain"
           initial={{ opacity: 0, x: direction * 80 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         />
+        {arrow(1)}
       </motion.div>
 
       <button type="button" aria-label="Close" onClick={onClose} className={`${BUTTON} absolute right-4 top-4`}>
         <span className="material-symbols-outlined">close</span>
       </button>
       {many && (
-        <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-5">
-          <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className={BUTTON}>
-            <span className="material-symbols-outlined">chevron_left</span>
-          </button>
-          <span className="min-w-14 text-center font-label text-sm font-bold tabular-nums">
-            {index + 1} / {images.length}
-          </span>
-          <button type="button" aria-label="Next photo" onClick={() => go(1)} className={BUTTON}>
-            <span className="material-symbols-outlined">chevron_right</span>
-          </button>
-        </div>
+        <span className="pointer-events-none absolute inset-x-0 bottom-5 text-center font-label text-sm font-bold tabular-nums">
+          {index + 1} / {images.length}
+        </span>
       )}
     </dialog>
   );

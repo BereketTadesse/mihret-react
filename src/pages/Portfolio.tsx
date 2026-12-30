@@ -6,7 +6,8 @@ import { useSiteContent } from '../content/siteContent';
 import RevealOnScroll from '../components/animations/RevealOnScroll';
 import BlurText from '../components/animations/BlurText';
 import Magnetic from '../components/animations/Magnetic';
-import MediaFrame from '../components/MediaFrame';
+import SlideFrame from '../components/SlideFrame';
+import { useSlideshow } from '../hooks/useSlideshow';
 
 /* ── Sub-components ─────────────────────────────────────────────────── */
 function FeaturedCard({
@@ -18,6 +19,9 @@ function FeaturedCard({
 }) {
   const [hovered, setHovered] = useState(false);
   const navigate = useNavigate();
+  const slidesRef = useRef<HTMLDivElement>(null);
+  const slides = useSlideshow(slidesRef, project.images);
+  const many = project.images.length > 1;
 
   return (
     <div
@@ -26,29 +30,33 @@ function FeaturedCard({
     >
       {/* Image area */}
       <motion.div
-        className="relative w-full overflow-hidden"
+        ref={slidesRef}
+        className="relative w-full overflow-hidden touch-pan-y"
         style={{ aspectRatio: '16/9' }}
+        onPanEnd={slides.onPanEnd}
         onHoverStart={() => setHovered(true)}
         onHoverEnd={() => setHovered(false)}
         whileHover={{ scale: 1.01 }}
         transition={{ type: 'spring', stiffness: 200, damping: 26 }}
       >
-        <MediaFrame
+        <SlideFrame
           eager
-          src={project.images[0]}
+          images={project.images}
+          index={slides.index}
+          direction={slides.direction}
           alt={project.title}
           imgClassName="transition-transform duration-1000 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent md:from-black md:via-black/50" />
 
-        {/* Thumbnail strip */}
-        {project.images[1] && (
+        {/* Preview of the next still */}
+        {many && (
           <motion.div
             className="absolute top-4 right-4 w-20 md:top-6 md:right-6 md:w-28 xl:w-40 aspect-video rounded-xl overflow-hidden border-2 border-white/20 shadow-2xl"
             animate={{ opacity: hovered ? 1 : 0.55, scale: hovered ? 1.04 : 1 }}
             transition={{ duration: 0.4 }}
           >
-            <img loading="lazy" decoding="async" src={project.images[1]} alt="Still" className="w-full h-full object-contain bg-black" />
+            <img loading="lazy" decoding="async" src={project.images[slides.nextIndex]} alt="" className="w-full h-full object-contain bg-black" />
           </motion.div>
         )}
 
@@ -96,6 +104,41 @@ function FeaturedCard({
             </span>
           </div>
         </div>
+
+        {/* Slideshow controls */}
+        {many && (
+          <>
+            {[-1, 1].map((step) => (
+              <button
+                key={step}
+                type="button"
+                aria-label={step < 0 ? 'Previous photo' : 'Next photo'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  slides.go(step);
+                }}
+                className={`absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[50%] border border-white/25 bg-black/50 text-white opacity-0 backdrop-blur-md transition-all duration-300 hover:border-primary hover:bg-primary focus-visible:opacity-100 group-hover:opacity-100 md:flex ${
+                  step < 0 ? 'left-4' : 'right-4'
+                }`}
+              >
+                <span className="material-symbols-outlined">{step < 0 ? 'chevron_left' : 'chevron_right'}</span>
+              </button>
+            ))}
+            <div className="absolute inset-x-0 bottom-0 z-10 flex gap-1" aria-hidden="true">
+              {project.images.map((img, i) => (
+                <span key={img + i} className="h-1 flex-1 overflow-hidden bg-white/25">
+                  {i === slides.index && (
+                    <span
+                      key={String(slides.playing)}
+                      className={`block h-full bg-primary ${slides.playing ? 'animate-slide-progress' : ''}`}
+                      style={{ animationDuration: `${slides.interval}ms` }}
+                    />
+                  )}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
       </motion.div>
 
       {/* Mobile only: description + meta below image */}
@@ -131,9 +174,13 @@ function ProjectCard({
   categoryId: string;
 }) {
   const navigate = useNavigate();
+  // Slightly different timings so the cards don't all move at the same moment.
+  const slidesRef = useRef<HTMLDivElement>(null);
+  const slides = useSlideshow(slidesRef, project.images, { interval: 4200 + (index % 3) * 900 });
 
   return (
     <motion.div
+      ref={slidesRef}
       className="group relative overflow-hidden rounded-2xl cursor-pointer bg-surface-container-lowest border border-outline-variant/15 hover:border-primary/30 transition-colors duration-300"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -144,17 +191,24 @@ function ProjectCard({
     >
       {/* Image */}
       <div className="aspect-video overflow-hidden relative bg-black">
-        <MediaFrame
-          src={project.images[0]}
+        <SlideFrame
+          images={project.images}
+          index={slides.index}
+          direction={slides.direction}
           alt={project.title}
           imgClassName="transition-transform duration-700 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
-        {/* Dual image hint */}
-        {project.images[1] && (
-          <div className="absolute bottom-4 right-4 w-16 h-10 rounded-lg overflow-hidden border border-white/25 opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-xl">
-            <img loading="lazy" decoding="async" src={project.images[1]} alt="" className="w-full h-full object-contain bg-black" />
+        {/* Which still is showing */}
+        {project.images.length > 1 && (
+          <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden="true">
+            {project.images.map((img, i) => (
+              <span
+                key={img + i}
+                className={`h-1.5 rounded-full transition-all duration-500 ${i === slides.index ? 'w-6 bg-primary' : 'w-1.5 bg-white/60'}`}
+              />
+            ))}
           </div>
         )}
 
