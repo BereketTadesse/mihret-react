@@ -55,6 +55,7 @@ function ProjectDetailContent() {
   }
 
   const { category, project } = result;
+  const manyStills = project.images.length > 4;
 
   // Sibling projects (same category, excluding current)
   const siblings = category.projects.filter((p) => p.slug !== project.slug).slice(0, 3);
@@ -153,32 +154,42 @@ function ProjectDetailContent() {
             <RevealOnScroll key={project.slug + '-gallery'} delay={0.1}>
               <div className="flex flex-col gap-4">
                 <span className="font-label text-[11px] uppercase tracking-[0.3em] text-on-surface-variant/60">Production Stills</span>
-                <div className="columns-2 gap-3 md:gap-4">
-                  {project.images.map((img, i) => (
-                    <motion.button
-                      type="button"
-                      key={i}
-                      aria-label={`Open still ${i + 1} fullscreen`}
-                      className="group relative mb-3 block min-h-24 w-full break-inside-avoid overflow-hidden rounded-2xl bg-black shadow-lg transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(201,75,28,0.25)] md:mb-4"
-                      initial={{ opacity: 0, y: 28 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{ duration: 0.6, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={() => setLightboxIndex(i)}
-                    >
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={img}
-                        alt={`${project.title}, still ${i + 1}`}
-                        className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                      <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                      <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-[50%] bg-primary text-on-primary opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                        <span className="material-symbols-outlined text-xl">fullscreen</span>
-                      </span>
-                      <span className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-out group-hover:scale-x-100" />
-                    </motion.button>
+                {/* Large sets scroll inside this box, so the page stays short and the side panel stays put.
+                    data-lenis-prevent hands the wheel to the box instead of the page's smooth scroll. */}
+                <div
+                  {...(manyStills ? { 'data-lenis-prevent': true } : {})}
+                  className={`flex items-start gap-3 md:gap-4 ${manyStills ? 'stills-scroll max-h-[70vh] overflow-y-auto pb-10 pr-2' : ''}`}
+                >
+                  {/* Two columns filled left, right, left, right, so photos read in order while scrolling */}
+                  {[0, 1].map((column) => (
+                    <div key={column} className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">
+                      {project.images.map((img, i) => i % 2 === column && (
+                        <motion.button
+                          type="button"
+                          key={i}
+                          aria-label={`Open still ${i + 1} fullscreen`}
+                          className="group relative block min-h-24 w-full overflow-hidden rounded-2xl bg-black shadow-lg transition-shadow duration-500 hover:shadow-[0_20px_50px_rgba(201,75,28,0.25)]"
+                          initial={{ opacity: 0, y: 28 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.6, delay: column * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                          onClick={() => setLightboxIndex(i)}
+                        >
+                          <img
+                            loading="lazy"
+                            decoding="async"
+                            src={img}
+                            alt={`${project.title}, still ${i + 1}`}
+                            className="block h-auto w-full transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                          <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                          <span className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-[50%] bg-primary text-on-primary opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                            <span className="material-symbols-outlined text-xl">fullscreen</span>
+                          </span>
+                          <span className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-out group-hover:scale-x-100" />
+                        </motion.button>
+                      ))}
+                    </div>
                   ))}
                 </div>
               </div>

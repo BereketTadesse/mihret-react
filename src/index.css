@@ -222,6 +222,14 @@
   animation: slow-zoom 18s ease-in-out infinite alternate;
 }
 
+/* Photo box that scrolls on its own; the soft bottom edge hints that there is more */
+.stills-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-primary)) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+
 /* Time left on the current slideshow photo */
 @keyframes slide-progress {
   from { transform: scaleX(0); }
